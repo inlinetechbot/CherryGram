@@ -9,7 +9,7 @@ permissions:
 jobs:
   build_release_apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - name: Free disk space on runner
         run: |
@@ -93,6 +93,9 @@ jobs:
           }
           Path("TMessagesProj_App/google-services.json").write_text(json.dumps(firebase), encoding="utf-8")
           PY
+
+          # Build ARM64 + ARMv7a ABIs for Android phones (cuts compile time by >50%)
+          sed -i 's/"armeabi-v7a", "arm64-v8a", "x86", "x86_64"/"arm64-v8a", "armeabi-v7a"/g' TMessagesProj_App/build.gradle
 
           bash gradlew --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :TMessagesProj_App:assembleAfatRelease
 
