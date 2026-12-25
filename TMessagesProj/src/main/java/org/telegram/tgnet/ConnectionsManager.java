@@ -31,6 +31,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BaseController;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.utils.ModConfig;
 import org.telegram.messenger.CaptchaController;
 import org.telegram.messenger.EmuDetector;
 import org.telegram.messenger.FeedReports;
@@ -781,6 +782,10 @@ public class ConnectionsManager extends BaseController {
     }
 
     public void resumeNetworkMaybe() {
+        if (!ModConfig.isAccountEnabled(currentAccount)) {
+            native_pauseNetwork(currentAccount);
+            return;
+        }
         native_resumeNetwork(currentAccount, true);
     }
 
@@ -829,6 +834,10 @@ public class ConnectionsManager extends BaseController {
             if (appResumeCount < 0) {
                 appResumeCount = 0;
             }
+        }
+        if (!ModConfig.isAccountEnabled(currentAccount)) {
+            native_pauseNetwork(currentAccount);
+            return;
         }
         if (appResumeCount == 0) {
             if (lastPauseTime == 0) {

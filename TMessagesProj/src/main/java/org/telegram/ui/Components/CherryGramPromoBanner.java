@@ -21,7 +21,7 @@ public final class CherryGramPromoBanner extends FrameLayout {
 
     private static final String CREATOR_USERNAME = "unxsaid";
     private static final String CHANNEL_USERNAME = "Alfabots_update";
-    private static final String TYPEWRITER_TEXT = "Cherry Gram by @unxsaid & @ll_cherruu...";
+    private static final String TYPEWRITER_TEXT = "CherryGram by @unxsaid & @ll_cherruu...";
 
     private final int currentAccount;
     private final BaseFragment fragment;
@@ -61,7 +61,7 @@ public final class CherryGramPromoBanner extends FrameLayout {
         setClickable(true);
         setFocusable(true);
         setBackground(Theme.getSelectorDrawable(false));
-        setContentDescription("Cherry Gram official channel");
+        setContentDescription("CherryGram official channel");
         setOnClickListener(v -> MessagesController.getInstance(currentAccount).openByUserName(CHANNEL_USERNAME, fragment, 1));
 
         fallbackAvatar = new AvatarDrawable();
@@ -79,7 +79,7 @@ public final class CherryGramPromoBanner extends FrameLayout {
         titleView.setTypeface(Typeface.create("serif", Typeface.BOLD_ITALIC));
         titleView.setLetterSpacing(0.025f);
         titleView.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        titleView.setContentDescription("Presenting Cherry Gram");
+        titleView.setContentDescription("Presenting CherryGram");
         addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 24, Gravity.START | Gravity.TOP, 68, 8, 12, 0));
 
         subtitleView = new TextView(context);

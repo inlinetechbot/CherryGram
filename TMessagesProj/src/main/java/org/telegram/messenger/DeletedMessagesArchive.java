@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * loading, and local-delete behavior follow AyuGram's GPLv2 anti-delete subsystem
  * (AyuMessagesController/AyuSavePreferences/DeletedMessageDao/AyuHistoryHook contract),
  * adapted to this Telegram base. The serialized snapshot and private media store are
- * Cherry Gram compatibility implementations because AyuGram's mapper/history submodule
+ * CherryGram compatibility implementations because AyuGram's mapper/history submodule
  * is not present in the public donor checkout.
  */
 public final class DeletedMessagesArchive {

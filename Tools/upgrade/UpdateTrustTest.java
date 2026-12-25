@@ -10,7 +10,7 @@ public final class UpdateTrustTest {
         String hash = "a".repeat(64);
         check(CherryGramUpdateTrust.isRelease("13.3.1", tag, apk, hash));
         check(!CherryGramUpdateTrust.isRelease("13.3.1", tag, apk + "?x=1", hash));
-        check(!CherryGramUpdateTrust.isRelease("13.3.1", tag, apk.replace("Cherry Gram/", "Other/"), hash));
+        check(!CherryGramUpdateTrust.isRelease("13.3.1", tag, apk.replace("CherryGram/", "Other/"), hash));
         check(!CherryGramUpdateTrust.isRelease("13.3.1", tag, apk, hash.substring(1)));
         check(!CherryGramUpdateTrust.isRelease("13.3.1-beta", tag, apk, hash));
         check(CherryGramUpdateTrust.isTransport(new URL(apk), true));

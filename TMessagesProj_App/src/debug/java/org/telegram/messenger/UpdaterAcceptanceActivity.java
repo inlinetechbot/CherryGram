@@ -34,7 +34,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
-/** Debug-only, isolated acceptance UI for the real Cherry Gram updater. */
+/** Debug-only, isolated acceptance UI for the real CherryGram updater. */
 public final class UpdaterAcceptanceActivity extends Activity {
     private static final String TAG = "CherryGramUpdaterAcceptance";
     private static final String TEST_PACKAGE = "com.unxsaid.cherrygram.updateracceptance";
@@ -61,7 +61,7 @@ public final class UpdaterAcceptanceActivity extends Activity {
         }
         candidateVersion = getIntent().getStringExtra("candidate-version");
         candidateVersionCode = getIntent().getLongExtra("candidate-code", -1);
-        setTitle("Cherry Gram updater acceptance");
+        setTitle("CherryGram updater acceptance");
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         output = new TextView(this);

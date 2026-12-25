@@ -17,11 +17,11 @@ class BrandingTest(unittest.TestCase):
         (self.root / validate.JAVA / "ui").mkdir(parents=True)
         (self.root / "TMessagesProj/src/main/res/mipmap-hdpi").mkdir(parents=True)
         strings = [
-            '<string name="AppName">Cherry Gram</string>',
-            '<string name="Page1Title">Cherry Gram</string>',
-            '<string name="NoChats">Welcome to Cherry Gram</string>',
+            '<string name="AppName">CherryGram</string>',
+            '<string name="Page1Title">CherryGram</string>',
+            '<string name="NoChats">Welcome to CherryGram</string>',
         ]
-        strings.extend(f'<string name="Page{page}Message">**Cherry Gram**</string>' for page in range(2, 7))
+        strings.extend(f'<string name="Page{page}Message">**CherryGram**</string>' for page in range(2, 7))
         (self.root / validate.RES).write_text("<resources>" + "".join(strings) + "</resources>")
         (self.root / (validate.JAVA + "ui/IntroActivity.java")).write_text(
             "context.getString(R.string.AppName) R.mipmap.cherrygram_foreground")

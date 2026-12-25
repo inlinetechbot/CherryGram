@@ -1,4 +1,4 @@
-# Cherry Gram updater acceptance harness
+# CherryGram updater acceptance harness
 
 This harness runs only in a debuggable `afatDebug` package whose application ID
 ends in `.updateracceptance`. It invokes `CherryGramUpdateChecker.parse`,

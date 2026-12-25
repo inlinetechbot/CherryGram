@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import org.telegram.messenger.utils.ModConfig;
+
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
@@ -1030,7 +1032,14 @@ public class NotificationsController extends BaseController implements Notificat
 
         for (int i = 0; i < editedMessages.size(); ++i) {
             final ArrayList<MessageObject> messageObjects = editedMessages.valueAt(i);
-            if (messageObjects != null) {
+            if (!ModConfig.isAccountEnabled(currentAccount)) {
+            if (countDownLatch != null) {
+                countDownLatch.countDown();
+            }
+            return;
+        }
+
+        if (messageObjects != null) {
                 for (int j = 0; j < messageObjects.size(); ++j) {
                     final MessageObject messageObject = messageObjects.get(j);
                     if (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionConferenceCall) {
@@ -1090,6 +1099,13 @@ public class NotificationsController extends BaseController implements Notificat
     public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("NotificationsController: processNewMessages msgs.size()=" + (messageObjects == null ? "null" : messageObjects.size()) + " isLast=" + isLast + " isFcm=" + isFcm + ")");
+        }
+
+        if (!ModConfig.isAccountEnabled(currentAccount)) {
+            if (countDownLatch != null) {
+                countDownLatch.countDown();
+            }
+            return;
         }
 
         if (messageObjects != null) {
@@ -1792,7 +1808,7 @@ public class NotificationsController extends BaseController implements Notificat
     private int getTotalAllUnreadCount() {
         int count = 0;
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-            if (!UserConfig.getInstance(a).isClientActivated()) {
+            if (!UserConfig.getInstance(a).isClientActivated() || !ModConfig.isAccountEnabled(a)) {
                 continue;
             }
             if (!SharedConfig.showNotificationsForAllAccounts && UserConfig.selectedAccount != a) {
@@ -3358,6 +3374,10 @@ public class NotificationsController extends BaseController implements Notificat
         });
     }
 
+    public void cancelAllNotificationsForDisabledAccount() {
+        notificationsQueue.postRunnable(this::dismissNotification);
+    }
+
     private void dismissNotification() {
         FileLog.d("NotificationsController dismissNotification");
         try {
@@ -4178,7 +4198,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private void showOrUpdateNotification(boolean notifyAboutLast) {
-        if (!getUserConfig().isClientActivated() || pushMessages.isEmpty() && storyPushMessages.isEmpty() || !SharedConfig.showNotificationsForAllAccounts && currentAccount != UserConfig.selectedAccount) {
+        if (!getUserConfig().isClientActivated() || !ModConfig.isAccountEnabled(currentAccount) || pushMessages.isEmpty() && storyPushMessages.isEmpty() || !SharedConfig.showNotificationsForAllAccounts && currentAccount != UserConfig.selectedAccount) {
             dismissNotification();
             return;
         }

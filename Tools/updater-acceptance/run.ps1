@@ -191,7 +191,7 @@ try {
     $rng.GetBytes($randomBytes)
     $testPassword = [Convert]::ToBase64String($randomBytes).TrimEnd('=')
     $null = & $keytool -genkeypair -alias updater-fixture -keyalg RSA -keysize 2048 -validity 2 `
-        -dname 'CN=Cherry Gram updater acceptance temporary' -keystore $tempKey -storetype PKCS12 `
+        -dname 'CN=CherryGram updater acceptance temporary' -keystore $tempKey -storetype PKCS12 `
         -storepass $testPassword 2>&1
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the task-only wrong-signer fixture key.' }
     $null = & $apksigner sign --ks $tempKey --ks-key-alias updater-fixture `

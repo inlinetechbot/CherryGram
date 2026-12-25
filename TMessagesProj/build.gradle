@@ -45,7 +45,7 @@ configurations.all {
 def cherrygramLocalProperties = new Properties()
 def cherrygramLocalPropertiesFile = rootProject.file('local.properties')
 if (!cherrygramLocalPropertiesFile.exists()) {
-    throw new GradleException('Missing local.properties. Configure CHERRYGRAM_APP_ID and CHERRYGRAM_APP_HASH locally before building Cherry Gram.')
+    throw new GradleException('Missing local.properties. Configure CHERRYGRAM_APP_ID and CHERRYGRAM_APP_HASH locally before building CherryGram.')
 }
 cherrygramLocalPropertiesFile.withInputStream { cherrygramLocalProperties.load(it) }
 def cherrygramAppId = cherrygramLocalProperties.getProperty('CHERRYGRAM_APP_ID')

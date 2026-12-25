@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Cherry Gram</string>
-    <string name="AppNameBeta">Cherry Gram</string>
+    <string name="AppName">CherryGram</string>
+    <string name="AppNameBeta">CherryGram</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>
@@ -173,7 +173,7 @@
     <string name="NoResultFoundFor">No results found for \"%s\".</string>
     <string name="NoResultFoundForTag">No results found for %s</string>
     <string name="NoResultFoundFor2">There were no results for \"%s\".\nTry a new search.</string>
-    <string name="NoChats">Welcome to Cherry Gram</string>
+    <string name="NoChats">Welcome to CherryGram</string>
     <string name="RecentlyViewed">Recently viewed</string>
     <string name="RecentlyViewedHide">HIDE</string>
     <string name="NoChatsHelp">Start messaging by tapping the pencil button in the bottom right corner.</string>
@@ -1820,8 +1820,8 @@
     <string name="NotificationGroupFew">%1$s sent %3$s to the group %2$s</string>
     <string name="NotificationGroupAlbum">%1$s sent an album to the group %2$s</string>
     <string name="NotificationGroupForwardedFew">%1$s forwarded %3$s to the group %2$s</string>
-    <string name="NotificationHiddenName">Cherry Gram</string>
-    <string name="NotificationHiddenChatName">Cherry Gram</string>
+    <string name="NotificationHiddenName">CherryGram</string>
+    <string name="NotificationHiddenChatName">CherryGram</string>
     <string name="NotificationHiddenChatUserName">User</string>
     <string name="NotificationHiddenMessage">New message</string>
     <string name="Reply">Reply</string>
@@ -2776,7 +2776,7 @@
     <string name="QRCodePermissionNoCameraWithHint">**Telegram** needs camera access so that you can scan QR codes. Tap Settings -> Permissions, and turn **Camera** on.</string>
     <string name="SetProfilePhoto">Set Profile Photo</string>
     <string name="AppUpdate">Update Telegram</string>
-    <string name="AppUpdateBeta">Update Cherry Gram</string>
+    <string name="AppUpdateBeta">Update CherryGram</string>
     <string name="AppUpdateVersionAndSize">Version %1$s • %2$s</string>
     <string name="AppBetaUpdateVersion">Version %1$s (%2$s)</string>
     <string name="AppUpdateDownloading">Downloading %1$d%%...</string>
@@ -4223,18 +4223,18 @@
     <string name="ViewMessageStatistic">Message Statistic</string>
     <string name="ViewMessage">Open Message</string>
     <!--Intro view-->
-    <string name="Page1Title">Cherry Gram</string>
+    <string name="Page1Title">CherryGram</string>
     <string name="Page2Title">Fast</string>
     <string name="Page3Title">Free</string>
     <string name="Page4Title">Secure</string>
     <string name="Page5Title">Powerful</string>
     <string name="Page6Title">Cloud-Based</string>
     <string name="Page1Message">The world\'s **fastest** messaging app.\nIt is **free** and **secure**.</string>
-    <string name="Page2Message">**Cherry Gram** delivers messages faster than\nany other application.</string>
-    <string name="Page3Message">**Cherry Gram** provides free unlimited cloud storage for chats and media.</string>
-    <string name="Page4Message">**Cherry Gram** keeps your messages safe\nfrom hacker attacks.</string>
-    <string name="Page5Message">**Cherry Gram** has no limits on\nthe size of your media and chats.</string>
-    <string name="Page6Message">**Cherry Gram** lets you access your messages\nfrom multiple devices.</string>
+    <string name="Page2Message">**CherryGram** delivers messages faster than\nany other application.</string>
+    <string name="Page3Message">**CherryGram** provides free unlimited cloud storage for chats and media.</string>
+    <string name="Page4Message">**CherryGram** keeps your messages safe\nfrom hacker attacks.</string>
+    <string name="Page5Message">**CherryGram** has no limits on\nthe size of your media and chats.</string>
+    <string name="Page6Message">**CherryGram** lets you access your messages\nfrom multiple devices.</string>
     <string name="StartMessaging">Start Messaging</string>
     <!-- VoIP -->
     <string name="AccountSettings">Account Settings</string>
@@ -12042,11 +12042,35 @@
     <string name="SpeechToTextLiveCaptionsOn">Enabled</string>
     <string name="SpeechToTextLiveCaptionsOff">Disabled</string>
 
-    <string name="CherryGramFeatures">Cherry Gram Features</string>
-    <string name="CherryGramFeaturesInfo">Privacy, chats, media, calls &amp; more</string>
+    <string name="CherryGramFeatures">CherryGram Settings</string>
+    <string name="CherryGramFeaturesInfo">Theme, accounts, privacy, bots &amp; more</string>
+    <string name="CherryGramThemeSection">Theme</string>
+    <string name="CherryGramTheme">Theme Style</string>
+    <string name="CherryGramThemeInfo">Switch between Default and 3 CherryGram UI themes.</string>
+    <string name="CherryGramThemeDefault">Default</string>
+    <string name="CherryGramThemeRed">Cherry Red</string>
+    <string name="CherryGramThemeMidnight">Midnight Noir</string>
+    <string name="CherryGramThemeRoseLight">Rose Light</string>
+    <string name="CherryGramAccountsHeader">Accounts (100 Slots)</string>
+    <string name="CherryGramAccountManager">Account Manager</string>
+    <string name="CherryGramAccountsSummary">%1$d on / %2$d logged in</string>
+    <string name="CherryGramAccountManagerInfo">Toggle logged-in accounts ON or OFF without logging out. OFF accounts pause background sync and notifications.</string>
+    <string name="CherryGramAccountActiveTag">Active</string>
+    <string name="CherryGramAccountLastError">At least one account must stay ON.</string>
+    <string name="CherryGramOfficialBots">Official Bots</string>
+    <string name="CherryGramBotManagement">Management bot</string>
+    <string name="CherryGramBotCherryMusic">CherryMusic bot</string>
+    <string name="CherryGramBotCoffeeMusic">coffeeMusic bot</string>
+    <string name="CherryGramOurChannels">Our channels</string>
+    <string name="CherryGramSupportChannel">Support Channel</string>
+    <string name="CherryGramSupports">Supports</string>
+    <string name="CherryGramWebsite">CherryGram Website</string>
+    <string name="CherryGramPrivacyPolicy">Privacy policy</string>
+    <string name="CherryGramEmail">Email</string>
+    <string name="CherryGramVersionCode">Version %1$s (%2$d)</string>
     <string name="CherryGramPrivacy">Privacy</string>
     <string name="CherryGramGhostMode">Ghost Mode</string>
-    <string name="CherryGramGhostModeInfo">Hide your activity while using Cherry Gram.</string>
+    <string name="CherryGramGhostModeInfo">Hide your activity while using CherryGram.</string>
     <string name="CherryGramSeenOnReply">Seen on Reply</string>
     <string name="CherryGramSeenOnReplyInfo">Mark messages seen only when you reply.</string>
     <string name="CherryGramChatsMessages">Chats &amp; Messages</string>
@@ -12071,18 +12095,18 @@
     <string name="CherryGramVoiceEffectFemale">Female</string>
     <string name="CherryGramPlaySelectedAudio">Play Selected Audio</string>
     <string name="CherryGramStopSelectedAudio">Stop Selected Audio</string>
-    <string name="CherryGramAbout">About Cherry Gram</string>
+    <string name="CherryGramAbout">About CherryGram</string>
     <string name="CherryGramOfficialChannel">Official Channel</string>
     <string name="CherryGramCreatedBy">Owner 1</string>
     <string name="CherryGramCreatorValue">Deepak (@unxsaid)</string>
     <string name="CherryGramCoOwner">Owner 2</string>
     <string name="CherryGramCoOwnerValue">Ruhi (@ll_cherruu)</string>
-    <string name="CherryGramChannelInfo">Follow @Alfabots_update for Cherry Gram news and updates.</string>
-    <string name="CherryGramUpdateTitle">Cherry Gram update available</string>
-    <string name="CherryGramUpdateMessage">A new version of Cherry Gram is available!\n\nCurrent version: %1$s\nLatest version: %2$s</string>
+    <string name="CherryGramChannelInfo">Follow @Alfabots_update for CherryGram news and updates.</string>
+    <string name="CherryGramUpdateTitle">CherryGram update available</string>
+    <string name="CherryGramUpdateMessage">A new version of CherryGram is available!\n\nCurrent version: %1$s\nLatest version: %2$s</string>
     <string name="CherryGramUpdateLater">Later</string>
     <string name="CherryGramUpdateNow">Update Now</string>
-    <string name="CherryGramUpdateVersion">Cherry Gram %1$s</string>
+    <string name="CherryGramUpdateVersion">CherryGram %1$s</string>
     <string name="CherryGramUpdateDownloading">Downloading…</string>
     <string name="CherryGramUpdatePercent">Downloading %1$d%%</string>
     <string name="CherryGramUpdateCancel">Cancel</string>

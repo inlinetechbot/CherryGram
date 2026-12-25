@@ -74,7 +74,7 @@ def stage(docs, bundle, output):
     shutil.copytree(docs, output)
     (output / "index.html").write_text(page, encoding="utf-8", newline="\n")
     shutil.copyfile(bundle / "android.json", output / MANIFEST)
-    print(f"Staged website and updater manifest for Cherry Gram {candidate['versionName']} ({code}).")
+    print(f"Staged website and updater manifest for CherryGram {candidate['versionName']} ({code}).")
 
 
 if __name__ == "__main__":

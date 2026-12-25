@@ -1,6 +1,6 @@
-# Cherry Gram 12.10.1
+# CherryGram 12.10.1
 
-Cherry Gram's first public release delivers an open-source Telegram client focused on privacy controls, customization, and power-user features.
+CherryGram's first public release delivers an open-source Telegram client focused on privacy controls, customization, and power-user features.
 
 ## Highlights
 
@@ -8,7 +8,7 @@ Cherry Gram's first public release delivers an open-source Telegram client focus
 - Keep Deleted Messages for eligible locally received messages
 - Up to 100 account slots with distinct Java/native mapping
 - Selected Audio, Voice Effects, and device-audio call improvements
-- Data-center information and the Cherry Gram Features hub
+- Data-center information and the CherryGram Features hub
 - Refined light and dark theme support
 
 ## Download
@@ -21,4 +21,4 @@ Source: https://github.com/unxsaid/CherryGram
 
 Official channel: https://t.me/Alfabots_update
 
-Cherry Gram is independent software and is not affiliated with or endorsed by Telegram. This release is not described as bug-free or guaranteed secure; review the source, download only from official links, and report security issues privately.
+CherryGram is independent software and is not affiliated with or endorsed by Telegram. This release is not described as bug-free or guaranteed secure; review the source, download only from official links, and report security issues privately.

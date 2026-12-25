@@ -1,4 +1,4 @@
-name: Build Cherry Gram Signed APK
+name: Build CherryGram Signed APK
 
 on:
   workflow_dispatch:
@@ -57,7 +57,7 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass "$RELEASE_STORE_PASSWORD" \
             -keypass "$RELEASE_KEY_PASSWORD" \
-            -dname "CN=Cherry Gram, OU=Alfabots, O=Deepak and Ruhi, L=IN, ST=IN, C=IN"
+            -dname "CN=CherryGram, OU=Alfabots, O=Deepak and Ruhi, L=IN, ST=IN, C=IN"
 
           cp "$KEYSTORE_PATH" "$RUNNER_TEMP/keystore-bundle/cherrygram-release.jks"
           keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$RELEASE_STORE_PASSWORD" -alias cherrygram > "$RUNNER_TEMP/keystore-bundle/keystore-info.txt"

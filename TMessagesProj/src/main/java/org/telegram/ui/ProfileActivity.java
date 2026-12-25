@@ -13725,7 +13725,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             }
                             dc = ModConfig.getDC(currentAccount, null, chat);
                         }
-                        detailCell.setTextAndValue(String.valueOf(id), dc == null ? "ID" : dc, true);
+                        detailCell.setTextAndValue(String.valueOf(id), dc == null ? "ID" : ("ID · " + dc), true);
                     } else if (position == phoneRow) {
                         String text;
                         TLRPC.User user = getMessagesController().getUser(userId);

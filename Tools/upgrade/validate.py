@@ -155,10 +155,10 @@ def validate_branding(root):
         for entry in ET.parse(root / RES).getroot()
         if entry.tag == "string" and "name" in entry.attrib
     }
-    require(resources.get("AppName") == "Cherry Gram"
-            and resources.get("Page1Title") == "Cherry Gram"
-            and resources.get("NoChats") == "Welcome to Cherry Gram",
-            "Cherry Gram app or welcome-screen identity regressed")
+    require(resources.get("AppName") == "CherryGram"
+            and resources.get("Page1Title") == "CherryGram"
+            and resources.get("NoChats") == "Welcome to CherryGram",
+            "CherryGram app or welcome-screen identity regressed")
     for strings_file in (root / "TMessagesProj/src/main/res").glob("values*/strings.xml"):
         localized = {
             entry.attrib["name"]: entry.text or ""
@@ -166,21 +166,21 @@ def validate_branding(root):
             if entry.tag == "string" and entry.attrib.get("name") == "AppName"
         }
         if "AppName" in localized:
-            require(localized["AppName"] == "Cherry Gram",
+            require(localized["AppName"] == "CherryGram",
                     f"localized app name regressed in {strings_file.relative_to(root)}")
-    require(all("**Cherry Gram**" in resources.get(f"Page{page}Message", "") for page in range(2, 7)),
-            "Cherry Gram onboarding copy regressed")
+    require(all("**CherryGram**" in resources.get(f"Page{page}Message", "") for page in range(2, 7)),
+            "CherryGram onboarding copy regressed")
     intro = read(root, JAVA + "ui/IntroActivity.java")
     require("context.getString(R.string.AppName)" in intro
             and "LocaleController.getString(R.string.Page1Title)" not in intro
             and "R.mipmap.cherrygram_foreground" in intro and "R.drawable.telegram_logo" not in intro
             and "R.drawable.intro_tg_plane" not in intro and "ThemeColors.TELEGRAM_COLOR" not in intro
             and (root / "TMessagesProj/src/main/res/mipmap-hdpi/cherrygram_foreground.png").is_file(),
-            "Cherry Gram welcome-screen logo or hero artwork regressed")
+            "CherryGram welcome-screen logo or hero artwork regressed")
 
 
 def source(root, baseline, version, code):
-    require(property_value(root, "APP_PACKAGE") == APP, "Cherry Gram package changed")
+    require(property_value(root, "APP_PACKAGE") == APP, "CherryGram package changed")
     require(property_value(root, "APP_VERSION_NAME") == version
             and property_value(root, "APP_VERSION_CODE") == code, "Version properties need reconciliation")
     old_code = apk_version(baseline)
@@ -240,7 +240,7 @@ def source(root, baseline, version, code):
     require(not [key for key, count in after.items() if count > max(1, before[key])],
             "New duplicate default resource keys")
     required = {key for key in before if key.startswith("CherryGram")}
-    require(required <= after.keys(), "Cherry Gram string resource missing")
+    require(required <= after.keys(), "CherryGram string resource missing")
     validate_branding(root)
     print("Source invariants passed; Android build and runtime checks are separate gates.")
 
@@ -252,7 +252,7 @@ def signed(root, apk, output, sdk_tools):
     signer = subprocess.check_output(["java", "-jar", str(sdk_tools / "lib/apksigner.jar"),
                                       "verify", "--print-certs", str(apk)], text=True)
     digests = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})", signer)
-    require([digest.lower() for digest in digests] == [CERT], "Production APK signer differs from the pinned Cherry Gram release certificate")
+    require([digest.lower() for digest in digests] == [CERT], "Production APK signer differs from the pinned CherryGram release certificate")
     aapt = sdk_tools / ("aapt.exe" if sys.platform == "win32" else "aapt")
     badging = subprocess.check_output([str(aapt), "dump", "badging", str(apk)], text=True)
     require(not re.search(r"^application-debuggable\b", badging, re.M), "Debuggable APK cannot be released")
@@ -281,7 +281,7 @@ def signed(root, apk, output, sdk_tools):
         releaseUrl=f"{RELEASES}/tag/{tag}", apkUrl=f"{RELEASES}/download/{tag}/{asset}", sha256=digest
     ), indent=2) + "\n", encoding="utf-8")
     (output / "SHA256SUMS.txt").write_text(f"{digest}  {asset}\n", encoding="ascii")
-    notes = f"# Cherry Gram {version}\n\nAndroid API {minimum[1]} or newer. Universal APK version code `{match[2]}`.\n"
+    notes = f"# CherryGram {version}\n\nAndroid API {minimum[1]} or newer. Universal APK version code `{match[2]}`.\n"
     if current["versionCode"] < 73469 <= int(match[2]):
         migration = root / "Tools/upgrade/SIGNING-MIGRATION.md"
         if migration.exists():

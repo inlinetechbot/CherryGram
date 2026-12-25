@@ -354,6 +354,59 @@ public class ModConfig {
         return "Unknown";
     }
 
+    public static final int CHERRY_THEME_DEFAULT = 0;
+    public static final int CHERRY_THEME_RED = 1;
+    public static final int CHERRY_THEME_MIDNIGHT = 2;
+    public static final int CHERRY_THEME_ROSE_LIGHT = 3;
+    public static final int CHERRY_THEME_COUNT = 4;
+
+    public static void setCherryTheme(int theme) {
+        if (theme < 0 || theme >= CHERRY_THEME_COUNT) {
+            theme = CHERRY_THEME_DEFAULT;
+        }
+        editor.putInt("cherryTheme", theme);
+        editor.apply();
+    }
+
+    public static int getCherryTheme() {
+        int theme = preferences.getInt("cherryTheme", CHERRY_THEME_DEFAULT);
+        return theme >= 0 && theme < CHERRY_THEME_COUNT ? theme : CHERRY_THEME_DEFAULT;
+    }
+
+    public static boolean isAccountEnabled(int account) {
+        if (!UserConfig.isValidAccount(account)) {
+            return false;
+        }
+        return preferences.getBoolean("account_enabled_" + account, true);
+    }
+
+    public static void setAccountEnabled(int account, boolean enabled) {
+        if (!UserConfig.isValidAccount(account)) {
+            return;
+        }
+        editor.putBoolean("account_enabled_" + account, enabled);
+        editor.apply();
+    }
+
+    public static int getEnabledActivatedAccountCount() {
+        int count = 0;
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (UserConfig.getInstance(a).isClientActivated() && isAccountEnabled(a)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int getFirstEnabledActivatedAccount(int excludeAccount) {
+        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (a != excludeAccount && UserConfig.getInstance(a).isClientActivated() && isAccountEnabled(a)) {
+                return a;
+            }
+        }
+        return -1;
+    }
+
     private static ConnectionsManager getConnectionsManager(int account) {
         return ConnectionsManager.getInstance(account);
     }

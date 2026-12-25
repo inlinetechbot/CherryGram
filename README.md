@@ -1,15 +1,15 @@
-# Cherry Gram
+# CherryGram
 
-Cherry Gram is a feature-rich, open-source Telegram client for Android focused on privacy controls, customization, and power-user functionality.
+CherryGram is a feature-rich, open-source Telegram client for Android focused on privacy controls, customization, and power-user functionality.
 
-> Cherry Gram is an independent client and is not affiliated with or endorsed by Telegram.
+> CherryGram is an independent client and is not affiliated with or endorsed by Telegram.
 
 ## Download
 
 - [Download the latest official release](https://github.com/unxsaid/CherryGram/releases/latest)
 - [Visit the official website](https://unxsaid.github.io/CherryGram/)
 
-Only install APKs published through the official Cherry Gram repository and links above.
+Only install APKs published through the official CherryGram repository and links above.
 
 ## Highlights
 
@@ -20,10 +20,10 @@ Only install APKs published through the official Cherry Gram repository and link
 - Data-center information in profiles
 - Selected Audio, Voice Effects, and device-audio improvements for calls
 - No Mic Blink option
-- A dedicated Cherry Gram Features hub
+- A dedicated CherryGram Features hub
 - Polished light and dark theme support
 
-Privacy-sensitive options are intentionally bounded. Cherry Gram does not advertise protected-content or view-once bypasses. Some call features depend on device, Android version, audio route, and Telegram call conditions.
+Privacy-sensitive options are intentionally bounded. CherryGram does not advertise protected-content or view-once bypasses. Some call features depend on device, Android version, audio route, and Telegram call conditions.
 
 ## Installation
 
@@ -78,9 +78,9 @@ On macOS or Linux, use `./gradlew` with the same task. Release signing requires 
 
 ## Privacy and transparency
 
-Cherry Gram is open source: its implementation can be inspected and independently audited. As a Telegram client, it communicates with Telegram infrastructure and with platform services enabled by the configured build, including push-notification services. Open source improves transparency, but it is not a guarantee that software is free from vulnerabilities.
+CherryGram is open source: its implementation can be inspected and independently audited. As a Telegram client, it communicates with Telegram infrastructure and with platform services enabled by the configured build, including push-notification services. Open source improves transparency, but it is not a guarantee that software is free from vulnerabilities.
 
-Cherry Gram includes no project website analytics, tracking pixels, or cookies. See the [privacy and transparency statement](PRIVACY.md) for details.
+CherryGram includes no project website analytics, tracking pixels, or cookies. See the [privacy and transparency statement](PRIVACY.md) for details.
 
 ## Official links
 
@@ -95,4 +95,4 @@ Created and maintained by **Deepak** ([@unxsaid](https://t.me/unxsaid)) and **Ru
 
 ## License and attribution
 
-Cherry Gram is derived from Telegram for Android and is distributed under the GNU General Public License, version 2. See [LICENSE](LICENSE). Upstream and third-party copyright, license, and source-file notices remain applicable. Project branding and statements of maintainership do not replace or diminish upstream authorship and attribution.
+CherryGram is derived from Telegram for Android and is distributed under the GNU General Public License, version 2. See [LICENSE](LICENSE). Upstream and third-party copyright, license, and source-file notices remain applicable. Project branding and statements of maintainership do not replace or diminish upstream authorship and attribution.

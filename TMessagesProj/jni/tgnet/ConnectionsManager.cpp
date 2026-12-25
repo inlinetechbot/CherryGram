@@ -45,7 +45,7 @@ jmethodID jclass_ByteBuffer_allocateDirect = nullptr;
 
 static bool done = false;
 static constexpr int32_t MAX_CAPTCHA_CHECKS = 5;
-static_assert(MAX_ACCOUNT_COUNT == 100, "Cherry Gram native account capacity must match Java");
+static_assert(MAX_ACCOUNT_COUNT == 100, "CherryGram native account capacity must match Java");
 
 ConnectionsManager::ConnectionsManager(int32_t instance) {
     instanceNum = instance;

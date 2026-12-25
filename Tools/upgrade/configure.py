@@ -26,7 +26,7 @@ if production:
     firebase = json.loads(base64.b64decode(os.environ["FIREBASE_JSON_BASE64"], validate=True))
     if not any(client.get("client_info", {}).get("android_client_info", {}).get("package_name") == app
                for client in firebase.get("client", [])):
-        raise SystemExit("Firebase configuration does not match Cherry Gram")
+        raise SystemExit("Firebase configuration does not match CherryGram")
     extra = {"RELEASE_KEYSTORE_FILE": str(keystore), **{key: os.environ[key] for key in required[-3:]}}
 else:
     app_id, app_hash = "1", "0" * 32

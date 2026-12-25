@@ -1,7 +1,7 @@
 package org.telegram.messenger;
 
 /**
- * Pure compatibility policy for Cherry Gram's AyuGram-derived deleted-message archive.
+ * Pure compatibility policy for CherryGram's AyuGram-derived deleted-message archive.
  *
  * AyuGram's public save path archives received cloud messages without treating the
  * per-message {@code noforwards} bit as an archive veto. On the current Telegram

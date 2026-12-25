@@ -23,7 +23,7 @@ if (localPropertiesFile.exists()) {
 def releaseSigningKeys = ['RELEASE_KEYSTORE_FILE', 'RELEASE_STORE_PASSWORD', 'RELEASE_KEY_ALIAS', 'RELEASE_KEY_PASSWORD']
 if (releaseSigningKeys.any { System.getenv("CHERRYGRAM_${it}") != null }) {
     if (releaseSigningKeys.any { !System.getenv("CHERRYGRAM_${it}") }) {
-        throw new GradleException('Incomplete Cherry Gram release signing environment')
+        throw new GradleException('Incomplete CherryGram release signing environment')
     }
     releaseSigningKeys.each { localSigningProperties[it] = System.getenv("CHERRYGRAM_${it}") }
 }

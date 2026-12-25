@@ -51,7 +51,7 @@ def matching_release(tag):
 def publish(bundle, head, recovery_commit=None):
     release_commit = recovery_commit or head
     require(os.environ["GITHUB_REPOSITORY"] == REPOSITORY
-            and os.environ["GITHUB_REF"] == "refs/heads/main", "Only Cherry Gram main may publish")
+            and os.environ["GITHUB_REF"] == "refs/heads/main", "Only CherryGram main may publish")
     require(api("pages")["build_type"] == "workflow",
             "Configure GitHub Pages to deploy Actions artifacts before creating a release")
 
@@ -77,7 +77,7 @@ def publish(bundle, head, recovery_commit=None):
         require(recovery_commit is None, "The existing approved draft was not found; recovery will not create a release")
         require(candidate != live and not remote_tag, "A live manifest or tag already exists without its release")
         command("gh", "release", "create", tag, *map(str, (bundle / name for name in hashes)),
-                "--repo", REPOSITORY, "--draft", "--target", release_commit, "--title", f"Cherry Gram {version}",
+                "--repo", REPOSITORY, "--draft", "--target", release_commit, "--title", f"CherryGram {version}",
                 "--notes-file", str(bundle / "RELEASE_NOTES.md"))
         for delay in (0, 1, 2, 4):
             if delay:

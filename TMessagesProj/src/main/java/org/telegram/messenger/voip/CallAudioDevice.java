@@ -63,7 +63,7 @@ public final class CallAudioDevice {
 
     /** The ADM for a new call of this account. */
     public static int getMode(int account) {
-        // Cherry Gram's Selected Audio, Device Audio and Voice Effects run in the
+        // CherryGram's Selected Audio, Device Audio and Voice Effects run in the
         // legacy capture module, including when enabled after joining a call.
         if (TextUtils.isEmpty(getDebugOverride())) {
             return MODE_LEGACY;
