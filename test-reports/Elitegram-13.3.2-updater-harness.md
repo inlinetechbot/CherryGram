@@ -1,0 +1,85 @@
+- Baseline test package: com.skybotsdeveloper.elitegram.updateracceptance; version 13.3.2/code 73479; APK SHA-256 9df32640aff79dc07663d00e1db52e2673b8487af807650b996875defb220607.
+- Candidate fixture: version 13.3.3/code 73489; APK SHA-256 b4d2ecb5477d1d785b8daaae9e7a928f5f8e39976cad69574d481c9fce6210e8; wrong signer was temporary/task-only.
+- API: 33; emulator: emulator-5554.
+- Harness report:
+  - PASS test fixtures are staged
+  - PASS candidate release metadata is newer
+  - PASS isolated package ID
+  - PASS production transport rejects plaintext HTTP
+  - PASS production transport rejects an untrusted origin
+  - PASS production release metadata parser accepts the controlled fixture
+  - PASS production release metadata parser accepts the controlled fixture
+  - PASS banner version label uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS HTTP 503 maps to download error
+  - PASS banner version label uses production resource
+  - PASS banner error uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS HTTP 503 partial cleanup
+  - PASS retry after HTTP 503 succeeds
+  - PASS banner version label uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS interrupted transfer maps to download error
+  - PASS banner version label uses production resource
+  - PASS banner error uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS interrupted transfer partial cleanup
+  - PASS production release metadata parser accepts the controlled fixture
+  - PASS checksum mismatch rejected
+  - PASS banner version label uses production resource
+  - PASS banner error uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS checksum rejection partial cleanup
+  - PASS different signer rejected
+  - PASS banner version label uses production resource
+  - PASS banner error uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS signer rejection partial cleanup
+  - PASS download reached cancellable in-flight state
+  - PASS concurrent duplicate start reuses the active transfer
+  - PASS running banner exposes Cancel
+  - PASS running banner hides primary action
+  - PASS running banner renders actual progress resource
+  - PASS production banner renders download progress and cancellation action
+  - PASS download progress callback observed
+  - PASS cancellation leaves no installable APK
+  - PASS banner version label uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS cancelled transfer partial cleanup
+  - PASS successful recovery after cancellation
+  - PASS banner version label uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - READY private preference/file sentinels staged for post-installer retention verification
+  - PASS all updater failure/retry, verification, cancellation and rendering checks completed
+  - PASS installer handoff requests Android source approval
+  - PASS banner version label uses production resource
+  - PASS banner error uses production resource
+  - PASS banner secondary action uses production resource
+  - PASS banner primary action uses production resource
+  - PASS banner primary visibility matches transfer state
+  - PASS: normal unknown-source permission and PackageInstaller approval completed; Play Protect remained enabled.
+- Process alive after suite: True.
+- Crash/fatal signatures: none found.
+- Foreground system activity: topResumedActivity=ActivityRecord{ff6c6b4 u0 com.android.settings/.Settings$ManageAppExternalSourcesActivity} t9}.
+- PASS: user approved Android PackageInstaller update; installed isolated package version 13.3.3 / code 73489.
+- No production APK, signer or release metadata was changed.
+
+- PASS: installed APK SHA-256 b4d2ecb5477d1d785b8daaae9e7a928f5f8e39976cad69574d481c9fce6210e8 matches the candidate. Installed/candidate signer SHA-256: be59ffaa2ca70ac6c990bd52c6c8a21be52a77cbe20d2df7fd70d9c5c22f723c. Android accepted the same-signer in-place upgrade.
+- PASS: private preference and file sentinels survived the in-app update; no fatal signatures found. This tests isolated debug fixtures, not authenticated production account data.
+- Cleanup: stopped ElitegramUpdaterAcceptanceTemp and deleted only D:\Elitegram-updater-acceptance-temp; D: free space increased from 18.45 to 23.16 GiB.

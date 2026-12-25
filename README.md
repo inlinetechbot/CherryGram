@@ -1,0 +1,98 @@
+# Cherry Gram
+
+Cherry Gram is a feature-rich, open-source Telegram client for Android focused on privacy controls, customization, and power-user functionality.
+
+> Cherry Gram is an independent client and is not affiliated with or endorsed by Telegram.
+
+## Download
+
+- [Download the latest official release](https://github.com/unxsaid/CherryGram/releases/latest)
+- [Visit the official website](https://unxsaid.github.io/CherryGram/)
+
+Only install APKs published through the official Cherry Gram repository and links above.
+
+## Highlights
+
+- Advanced Ghost Mode and privacy controls
+- Read-message, Seen on Reply, typing/recording, and story-view controls
+- Keep Deleted Messages for eligible, locally received cloud messages
+- Up to 100 account slots with distinct Java/native account mapping
+- Data-center information in profiles
+- Selected Audio, Voice Effects, and device-audio improvements for calls
+- No Mic Blink option
+- A dedicated Cherry Gram Features hub
+- Polished light and dark theme support
+
+Privacy-sensitive options are intentionally bounded. Cherry Gram does not advertise protected-content or view-once bypasses. Some call features depend on device, Android version, audio route, and Telegram call conditions.
+
+## Installation
+
+1. Open the [latest GitHub Release](https://github.com/unxsaid/CherryGram/releases/latest).
+2. Download the single `CherryGram-v*.apk` asset.
+3. Verify its SHA-256 value against the release notes.
+4. Allow installation from your browser or file manager when Android asks, then install the APK.
+
+Updating with a newer official APK preserves app data when the signing identity matches.
+
+Updater-enabled versions check the [official Android manifest](https://unxsaid.github.io/CherryGram/updates/android.json), download the APK from the official GitHub release, and verify its checksum, identity and signing certificate. Android asks for approval before installing the update.
+
+## Build from source
+
+### Requirements
+
+- Git with submodule support
+- JDK 17
+- Android Studio 2025.1.4 or a compatible command-line Android toolchain
+- Android SDK 36 and Build Tools 36.0.0
+- Android NDK 27.2.12479018
+
+### Setup
+
+```bash
+git clone --recursive https://github.com/unxsaid/CherryGram.git
+cd CherryGram
+```
+
+If submodules were not initialized:
+
+```bash
+git submodule update --init --recursive
+```
+
+Create private local configuration from the committed templates:
+
+- `BuildVars.example.java` documents the Telegram API and provider values required by `BuildVars.java`.
+- `TMessagesProj/google-services.json.example` documents the Firebase Android configuration.
+- `local.properties.example` documents the Android SDK and optional release-signing settings.
+- The manifest placeholder `YOUR_GOOGLE_MAPS_API_KEY` must be replaced with a package-restricted Android Maps key if map features are required.
+
+Obtain your own Telegram `api_id` and `api_hash` from [my.telegram.org](https://my.telegram.org). Never commit production credentials or signing keys.
+
+Build the release variant on Windows:
+
+```powershell
+.\gradlew.bat :TMessagesProj_App:assembleAfatRelease
+```
+
+On macOS or Linux, use `./gradlew` with the same task. Release signing requires your own private keystore and the values described in `local.properties.example`.
+
+## Privacy and transparency
+
+Cherry Gram is open source: its implementation can be inspected and independently audited. As a Telegram client, it communicates with Telegram infrastructure and with platform services enabled by the configured build, including push-notification services. Open source improves transparency, but it is not a guarantee that software is free from vulnerabilities.
+
+Cherry Gram includes no project website analytics, tracking pixels, or cookies. See the [privacy and transparency statement](PRIVACY.md) for details.
+
+## Official links
+
+- Source: https://github.com/unxsaid/CherryGram
+- Telegram channel: https://t.me/Alfabots_update
+- Owner 1 (Deepak): https://t.me/unxsaid
+- Owner 2 (Ruhi): https://t.me/ll_cherruu
+
+## Owners
+
+Created and maintained by **Deepak** ([@unxsaid](https://t.me/unxsaid)) and **Ruhi** ([@ll_cherruu](https://t.me/ll_cherruu)).
+
+## License and attribution
+
+Cherry Gram is derived from Telegram for Android and is distributed under the GNU General Public License, version 2. See [LICENSE](LICENSE). Upstream and third-party copyright, license, and source-file notices remain applicable. Project branding and statements of maintainership do not replace or diminish upstream authorship and attribution.
