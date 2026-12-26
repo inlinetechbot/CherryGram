@@ -1026,20 +1026,13 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     public void processEditedMessages(LongSparseArray<ArrayList<MessageObject>> editedMessages) {
-        if (editedMessages == null || editedMessages.size() == 0) {
+        if (!ModConfig.isAccountEnabled(currentAccount) || editedMessages == null || editedMessages.size() == 0) {
             return;
         }
 
         for (int i = 0; i < editedMessages.size(); ++i) {
             final ArrayList<MessageObject> messageObjects = editedMessages.valueAt(i);
-            if (!ModConfig.isAccountEnabled(currentAccount)) {
-            if (countDownLatch != null) {
-                countDownLatch.countDown();
-            }
-            return;
-        }
-
-        if (messageObjects != null) {
+            if (messageObjects != null) {
                 for (int j = 0; j < messageObjects.size(); ++j) {
                     final MessageObject messageObject = messageObjects.get(j);
                     if (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionConferenceCall) {

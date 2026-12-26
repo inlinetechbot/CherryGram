@@ -96,6 +96,16 @@ jobs:
 
           # Build ARM64 + ARMv7a ABIs for Android phones (cuts compile time by >50%)
           sed -i 's/"armeabi-v7a", "arm64-v8a", "x86", "x86_64"/"arm64-v8a", "armeabi-v7a"/g' TMessagesProj_App/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("TMessagesProj/build.gradle")
+          t = p.read_text(encoding="utf-8")
+          t = t.replace("minSdk 23\n", 'minSdk 23\n        ndk {\n            abiFilters "arm64-v8a", "armeabi-v7a"\n        }\n', 1)
+          p.write_text(t, encoding="utf-8")
+          PY
+
+          # Fast Java compile gate before native C++ compilation
+          bash gradlew --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :TMessagesProj:compileReleaseJavaWithJavac
 
           bash gradlew --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :TMessagesProj_App:assembleAfatRelease
 
