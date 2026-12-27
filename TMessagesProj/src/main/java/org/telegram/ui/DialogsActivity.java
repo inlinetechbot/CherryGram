@@ -12680,9 +12680,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (StoryRecorder.isVisible() || (getLastStoryViewer() != null && getLastStoryViewer().isFullyVisible())) {
             animated = false;
         }
-        boolean onlySelfStories = !isArchive() && getStoriesController().hasOnlySelfStories();
-        boolean newVisibility;
-        if (communityId != 0) {
+        final boolean hideStories = org.telegram.messenger.utils.ModConfig.isHideStoriesBar();
+        boolean onlySelfStories = !hideStories && !isArchive() && getStoriesController().hasOnlySelfStories();
+        final boolean newVisibility;
+        if (hideStories || communityId != 0) {
             newVisibility = false;
         } else if (isArchive()) {
             newVisibility = !getStoriesController().getHiddenList().isEmpty();
@@ -12691,10 +12692,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             onlySelfStories = getStoriesController().hasOnlySelfStories();
         }
 
-        if (org.telegram.messenger.utils.ModConfig.isHideStoriesBar()) {
-            newVisibility = false;
-            onlySelfStories = false;
-        }
         hasOnlySlefStories = onlySelfStories;
 
         boolean oldStoriesCellVisibility = dialogStoriesCellVisible;
