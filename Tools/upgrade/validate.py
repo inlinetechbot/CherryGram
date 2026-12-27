@@ -198,7 +198,6 @@ def source(root, baseline, version, code):
         "messenger/voip/VoIPService.java": ["isNoMicBlink", "stopSelectedAudioPlayback"],
         "ui/LaunchActivity.java": ["CherryGramUpdateChecker.check", "canShowCherryGramUpdate"],
         "ui/MainTabsActivity.java": ["CherryGramUpdateBanner", "didEndCall"],
-        "ui/DialogsActivity.java": ["new CherryGramPromoBanner"],
         "ui/ProfileActivity.java": ["ModConfig.getDC"],
         "ui/SettingsActivity.java": ["new CherryGramFeaturesActivity"],
         "ui/GroupCallActivity.java": ["ModConfig.isUseDeviceAudio", "ModConfig.isSelectedAudioActive",

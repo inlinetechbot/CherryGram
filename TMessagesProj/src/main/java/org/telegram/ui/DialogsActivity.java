@@ -191,7 +191,6 @@ import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.DialogsActivityStatusLayout;
 import org.telegram.ui.Components.DialogsActivityTopBubblesFadeView;
 import org.telegram.ui.Components.DialogsActivityTopPanelLayout;
-import org.telegram.ui.Components.CherryGramPromoBanner;
 import org.telegram.ui.Components.FragmentFloatingButton;
 import org.telegram.ui.Components.FragmentSearchField;
 import org.telegram.ui.Components.IconBackgroundColors;
@@ -620,7 +619,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private FragmentContextView fragmentContextView;
     private FrameLayout fragmentContextViewWrapper;
     private DialogsActivityTopPanelLayout topPanelLayout;
-    private CherryGramPromoBanner cherryGramPromoBanner;
     private DialogsActivityTopBubblesFadeView topBubblesFadeView;
     private ActiveGiftAuctionsHintCell activeGiftAuctionsHintCell;
     private DialogsHintCell dialogsHintCell;
@@ -4787,15 +4785,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 updateDialogsHint();
             });
             topPanelLayout.addView(dialogsHintCell);
-
-            if (folderId == 0 && communityId == 0) {
-                cherryGramPromoBanner = new CherryGramPromoBanner(context, currentAccount, this, resourceProvider);
-                topPanelLayout.addView(cherryGramPromoBanner);
-                topPanelLayout.setPriority(cherryGramPromoBanner, 1);
-                topPanelLayout.setDebugName(cherryGramPromoBanner, "cherrygram promo");
-                topPanelLayout.setViewVisible(cherryGramPromoBanner, true, false);
-            }
-
 
             if (communityId != 0) {
                 communityPendingRequests = new CommunityRequestsCell(context, resourceProvider, true);
@@ -14535,9 +14524,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     iBlur3SourceColor.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
                     if (topPanelLayout != null) {
                         topPanelLayout.updateColors();
-                    }
-                    if (cherryGramPromoBanner != null) {
-                        cherryGramPromoBanner.updateColors();
                     }
                     if (topBubblesFadeView != null) {
                         topBubblesFadeView.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));

@@ -35,6 +35,7 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.EmojiThemes;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
+import org.telegram.ui.Components.IconBackgroundColors;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -73,6 +74,9 @@ public class CherryGramFeaturesActivity extends BaseFragment {
     private LinearLayout aboutHeaderView;
     private TextView aboutTitleView;
     private TextView aboutVersionView;
+    private LinearLayout companyHeaderView;
+    private TextView companyTitleView;
+    private TextView companyDescView;
 
     @Override
     public View createView(Context context) {
@@ -89,6 +93,7 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         });
 
         aboutHeaderView = buildAboutHeader(context);
+        companyHeaderView = buildCompanyHeader(context);
 
         FrameLayout contentView = new FrameLayout(context);
         contentView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider));
@@ -104,7 +109,7 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         container.setPadding(dp(20), dp(18), dp(20), dp(18));
 
         ImageView logo = new ImageView(context);
-        logo.setImageResource(R.mipmap.cherrygram_foreground);
+        logo.setImageResource(R.mipmap.ic_launcher_round);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         container.addView(logo, LayoutHelper.createLinear(88, 88, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 10));
 
@@ -122,6 +127,28 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         aboutVersionView.setGravity(Gravity.CENTER);
         aboutVersionView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourceProvider));
         container.addView(aboutVersionView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+
+        return container;
+    }
+
+    private LinearLayout buildCompanyHeader(Context context) {
+        LinearLayout container = new LinearLayout(context);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(20), dp(14), dp(20), dp(14));
+        container.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider));
+
+        companyTitleView = new TextView(context);
+        companyTitleView.setText(getString(R.string.CherryGramCompanyName));
+        companyTitleView.setTextSize(17);
+        companyTitleView.setTypeface(Typeface.DEFAULT_BOLD);
+        companyTitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
+        container.addView(companyTitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 6));
+
+        companyDescView = new TextView(context);
+        companyDescView.setText(getString(R.string.CherryGramCompanyInfo));
+        companyDescView.setTextSize(14);
+        companyDescView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourceProvider));
+        container.addView(companyDescView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         return container;
     }
@@ -186,9 +213,9 @@ public class CherryGramFeaturesActivity extends BaseFragment {
 
         // Official Bots
         items.add(UItem.asHeader(getString(R.string.CherryGramOfficialBots)));
-        items.add(UItem.asButton(ID_BOT_MANAGEMENT, R.drawable.msg_bot, getString(R.string.CherryGramBotManagement), "@CherryMNGbot"));
-        items.add(UItem.asButton(ID_BOT_CHERRY_MUSIC, R.drawable.msg_bot, getString(R.string.CherryGramBotCherryMusic), "@Cherry_RedioBot"));
-        items.add(UItem.asButton(ID_BOT_COFFEE_MUSIC, R.drawable.msg_bot, getString(R.string.CherryGramBotCoffeeMusic), "@TGCoffee_Musicbot"));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_BOT_MANAGEMENT, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, getString(R.string.CherryGramBotManagement), "@CherryMNGbot"));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_BOT_CHERRY_MUSIC, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.CherryGramBotCherryMusic), "@Cherry_RedioBot"));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_BOT_COFFEE_MUSIC, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_gift, getString(R.string.CherryGramBotCoffeeMusic), "@TGCoffee_Musicbot"));
         items.add(UItem.asShadow(null));
 
         // About CherryGram (centered logo + version)
@@ -198,17 +225,22 @@ public class CherryGramFeaturesActivity extends BaseFragment {
 
         // Our channels
         items.add(UItem.asHeader(getString(R.string.CherryGramOurChannels)));
-        items.add(UItem.asButton(ID_CHANNEL_UPDATES, R.drawable.settings_channel, getString(R.string.CherryGramOfficialChannel), "@Alfabots_update"));
-        items.add(UItem.asButton(ID_CHANNEL_SUPPORT, R.drawable.settings_group, getString(R.string.CherryGramSupportChannel), "@Alfabots_support"));
-        items.add(UItem.asShadow(getString(R.string.CherryGramChannelInfo)));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_CHANNEL_UPDATES, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_channel, getString(R.string.CherryGramUpdatesChannelTitle), "@Alfabots_update"));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_CHANNEL_SUPPORT, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_group, getString(R.string.CherryGramSupportChannel), "@Alfabots_support"));
+        items.add(UItem.asShadow(null));
 
-        // Supports
+        // Support (Owners)
         items.add(UItem.asHeader(getString(R.string.CherryGramSupports)));
-        items.add(UItem.asButton(ID_OWNER_1, R.drawable.settings_account, getString(R.string.CherryGramCreatedBy), getString(R.string.CherryGramCreatorValue)));
-        items.add(UItem.asButton(ID_OWNER_2, R.drawable.settings_account, getString(R.string.CherryGramCoOwner), getString(R.string.CherryGramCoOwnerValue)));
-        items.add(UItem.asButton(ID_WEBSITE, R.drawable.menu_website, getString(R.string.CherryGramWebsite), "inlinetechbot.github.io"));
-        items.add(UItem.asButton(ID_PRIVACY_POLICY, R.drawable.settings_policy, getString(R.string.CherryGramPrivacyPolicy), null));
-        items.add(UItem.asButton(ID_EMAIL, R.drawable.send_outline, getString(R.string.CherryGramEmail), SUPPORT_EMAIL));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_OWNER_1, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_account, getString(R.string.CherryGramCreatedBy), getString(R.string.CherryGramCreatorValue)));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_OWNER_2, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_account, getString(R.string.CherryGramCoOwner), getString(R.string.CherryGramCoOwnerValue)));
+        items.add(UItem.asShadow(null));
+
+        // Company: Cherry Bot (Website, Privacy Policy, Email)
+        items.add(UItem.asHeader(getString(R.string.CherryGramCompany)));
+        items.add(UItem.asCustom(companyHeaderView));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_WEBSITE, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.menu_website, getString(R.string.CherryGramWebsite), "inlinetechbot.github.io/CherryGram"));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_PRIVACY_POLICY, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_policy, getString(R.string.CherryGramPrivacyPolicy), "github.com/inlinetechbot/CherryGram"));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_EMAIL, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_ask, getString(R.string.CherryGramEmail), SUPPORT_EMAIL));
         items.add(UItem.asShadow(null));
     }
 
@@ -312,15 +344,15 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         switch (preset) {
             case ModConfig.CHERRY_THEME_RED:
                 target = Theme.getTheme("Blue");
-                accentId = 6; // Crimson Red accent
+                accentId = 6;
                 break;
             case ModConfig.CHERRY_THEME_MIDNIGHT:
                 target = Theme.getTheme("Night");
-                accentId = 6; // Crimson Red dark accent
+                accentId = 6;
                 break;
             case ModConfig.CHERRY_THEME_ROSE_LIGHT:
                 target = Theme.getTheme("Day");
-                accentId = 10; // Rose light accent
+                accentId = 10;
                 break;
             default:
                 target = Theme.getTheme("Blue");
@@ -336,14 +368,27 @@ public class CherryGramFeaturesActivity extends BaseFragment {
                 parentLayout.rebuildAllFragmentViews(true, true);
             }
         }
+        updateCustomViewColors();
+        if (listView != null) {
+            listView.adapter.update(true);
+        }
+    }
+
+    private void updateCustomViewColors() {
         if (aboutTitleView != null) {
             aboutTitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
         }
         if (aboutVersionView != null) {
             aboutVersionView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourceProvider));
         }
-        if (listView != null) {
-            listView.adapter.update(true);
+        if (companyHeaderView != null) {
+            companyHeaderView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider));
+        }
+        if (companyTitleView != null) {
+            companyTitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
+        }
+        if (companyDescView != null) {
+            companyDescView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourceProvider));
         }
     }
 
@@ -414,12 +459,7 @@ public class CherryGramFeaturesActivity extends BaseFragment {
     public ArrayList<ThemeDescription> getThemeDescriptions() {
         ArrayList<ThemeDescription> descriptions = new ArrayList<>();
         ThemeDescription.ThemeDescriptionDelegate delegate = () -> {
-            if (aboutTitleView != null) {
-                aboutTitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
-            }
-            if (aboutVersionView != null) {
-                aboutVersionView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourceProvider));
-            }
+            updateCustomViewColors();
             if (listView != null) {
                 listView.adapter.notifyDataSetChanged();
                 listView.invalidate();

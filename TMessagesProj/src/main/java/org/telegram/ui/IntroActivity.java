@@ -154,7 +154,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
 
     @Override
     public View createView(Context context) {
-        logoDrawable = context.getResources().getDrawable(R.mipmap.cherrygram_foreground).mutate();
+        logoDrawable = context.getResources().getDrawable(R.mipmap.ic_launcher_round).mutate();
         logoDrawable.setBounds(0, 0, dp(32), dp(32));
         SpannableStringBuilder ssb = new SpannableStringBuilder("\uFFFC " + context.getString(R.string.AppName));
         ssb.setSpan(new ImageSpan(logoDrawable), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -798,10 +798,10 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
                 Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
                 Canvas c = new Canvas(bm);
                 Paint background = new Paint(Paint.ANTI_ALIAS_FLAG);
-                background.setColor(Color.WHITE);
+                background.setColor(0xFFEB0769);
                 c.drawCircle(size / 2f, size / 2f, size / 2f, background);
                 Drawable logo = getParentActivity().getResources().getDrawable(R.mipmap.cherrygram_foreground).mutate();
-                int logoSize = Math.round(size * 0.76f);
+                int logoSize = Math.round(size * 0.88f);
                 int inset = (size - logoSize) / 2;
                 logo.setBounds(inset, inset, inset + logoSize, inset + logoSize);
                 logo.draw(c);
