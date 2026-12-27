@@ -84,10 +84,10 @@ CherryGram includes no project website analytics, tracking pixels, or cookies. S
 
 ## Official links
 
-- Source: https://github.com/unxsaid/CherryGram
+- Source: [https://github.com/inlinetechbot/CherryGram)
 - Telegram channel: https://t.me/Alfabots_update
-- Owner 1 (Deepak): https://t.me/unxsaid
-- Owner 2 (Ruhi): https://t.me/ll_cherruu
+- Deepak: https://t.me/unxsaid
+- Ruhi: https://t.me/ll_cherruu
 
 ## Owners
 
