@@ -4433,6 +4433,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     });
                                     return true;
                                 }
+                                if (org.telegram.messenger.utils.ModConfig.isConfirmBeforeVoice() && parentActivity != null && !isInScheduleMode()) {
+                                    pauseAndConfirmVoiceSend();
+                                    return true;
+                                }
                                 MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
                                 delegate.needStartRecordAudio(0);
                             }
@@ -4578,6 +4582,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 }
                                 if (recordingAudioVideo && isInScheduleMode()) {
                                     AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
+                                }
+                                if (org.telegram.messenger.utils.ModConfig.isConfirmBeforeVoice() && parentActivity != null && !isInScheduleMode()) {
+                                    pauseAndConfirmVoiceSend();
+                                    return true;
                                 }
                                 delegate.needStartRecordAudio(0);
                                 MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
@@ -11777,6 +11785,16 @@ public class ChatActivityEnterView extends FrameLayout implements
             })) {
                 return;
             }
+            if (allowConfirmFinal && audioToSend != null && !(newVoiceActive && voiceTextMode)
+                    && org.telegram.messenger.utils.ModConfig.isConfirmBeforeVoice() && parentActivity != null) {
+                new AlertDialog.Builder(parentActivity, resourcesProvider)
+                        .setTitle(LocaleController.getString(R.string.CherryGramConfirmVoice))
+                        .setMessage(LocaleController.getString(R.string.CherryGramConfirmVoiceMsg))
+                        .setPositiveButton(LocaleController.getString(R.string.Send), (d, w) -> sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, false))
+                        .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                        .show();
+                return;
+            }
             dismissSendPreviewSent = true;
             if (videoToSendMessageObject != null) {
                 delegate.needStartRecordVideo(4, notify, scheduleDate, 0, voiceOnce ? 0x7FFFFFFF : 0, effectId, payStars);
@@ -11931,6 +11949,45 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     protected boolean showConfirmAlert(Runnable onConfirmed) {
         return false;
+    }
+
+    private void confirmStickerIfNeeded(Runnable onConfirmed) {
+        if (onConfirmed == null) {
+            return;
+        }
+        if (org.telegram.messenger.utils.ModConfig.isConfirmBeforeSticker() && parentActivity != null) {
+            new AlertDialog.Builder(parentActivity, resourcesProvider)
+                    .setTitle(LocaleController.getString(R.string.CherryGramConfirmSticker))
+                    .setMessage(LocaleController.getString(R.string.CherryGramConfirmStickerMsg))
+                    .setPositiveButton(LocaleController.getString(R.string.Send), (d, w) -> onConfirmed.run())
+                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                    .show();
+        } else {
+            onConfirmed.run();
+        }
+    }
+
+    private void pauseAndConfirmVoiceSend() {
+        if (sendButtonVisible) {
+            calledRecordRunnable = true;
+        }
+        MediaController.getInstance().toggleRecordingPause(voiceOnce);
+        delegate.needStartRecordAudio(0);
+        if (slideText != null) {
+            slideText.setEnabled(false);
+        }
+        recordingAudioVideo = false;
+        messageTransitionIsRunning = false;
+        new AlertDialog.Builder(parentActivity, resourcesProvider)
+                .setTitle(LocaleController.getString(R.string.CherryGramConfirmVoice))
+                .setMessage(LocaleController.getString(R.string.CherryGramConfirmVoiceMsg))
+                .setPositiveButton(LocaleController.getString(R.string.Send), (d, w) -> {
+                    MediaController.getInstance().stopRecording(1, true, 0, voiceOnce, 0);
+                    updateRecordInterface(RECORD_STATE_SENDING, true);
+                })
+                .setNegativeButton(LocaleController.getString(R.string.Cancel), (d, w) -> cancelRecordingAudioVideo())
+                .setOnCancelListener(d -> cancelRecordingAudioVideo())
+                .show();
     }
 
     public static boolean checkPremiumAnimatedEmoji(int currentAccount, long dialogId, BaseFragment parentFragment, FrameLayout container, CharSequence message) {
@@ -17095,7 +17152,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             }
                         };
                         if (!showConfirmAlert(runnable)) {
-                            runnable.run();
+                            confirmStickerIfNeeded(runnable);
                         }
                     });
                 }
@@ -17369,7 +17426,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                 };
                 if (!showConfirmAlert(runnable)) {
-                    runnable.run();
+                    confirmStickerIfNeeded(runnable);
                 }
             });
         }

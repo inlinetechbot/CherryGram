@@ -4314,13 +4314,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             listView.stopScroll();
             if (position == dcRow) {
-                try {
-                    android.content.ClipboardManager clipboard = (android.content.ClipboardManager) ApplicationLoader.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE);
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("label", String.valueOf(getWebGramProfileId())));
-                    Toast.makeText(getParentActivity(), LocaleController.getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
-                } catch (Exception e) {
-                    FileLog.e(e);
-                }
+                showCherryProfileDetailsDialog();
             } else if (position == affiliateRow) {
                 TLRPC.User user = getMessagesController().getUser(userId);
                 if (userInfo != null && userInfo.starref_program != null) {
@@ -13730,7 +13724,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         String text;
                         TLRPC.User user = getMessagesController().getUser(userId);
                         String phoneNumber;
-                        if (user != null && !TextUtils.isEmpty(vcardPhone)) {
+                        if (userId == getUserConfig().getClientUserId() && ModConfig.isHidePhoneNumber()) {
+                            text = LocaleController.getString(R.string.PhoneHidden);
+                            phoneNumber = null;
+                        } else if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                             text = PhoneFormat.getInstance().format("+" + vcardPhone);
                             phoneNumber = vcardPhone;
                         } else if (user != null && !TextUtils.isEmpty(user.phone)) {
@@ -17316,5 +17313,67 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         keys.add(Theme.key_profile_title);
         keys.add(Theme.key_chat_lockIcon);
         keys.add(Theme.key_avatar_actionBarSelectorBlue);
+    }
+
+    private void showCherryProfileDetailsDialog() {
+        Activity activity = getParentActivity();
+        if (activity == null) {
+            return;
+        }
+        final String idStr = String.valueOf(getWebGramProfileId());
+        StringBuilder details = new StringBuilder();
+        details.append("ID: ").append(idStr);
+        String dc = null;
+        String username = null;
+        String flags = null;
+        if (userId != 0) {
+            TLRPC.User user = getMessagesController().getUser(userId);
+            dc = ModConfig.getDC(currentAccount, user, null);
+            if (user != null) {
+                username = UserObject.getPublicUsername(user);
+                ArrayList<String> tags = new ArrayList<>();
+                if (user.bot) tags.add("Bot");
+                if (user.verified) tags.add("Verified");
+                if (user.premium) tags.add("Premium");
+                if (user.scam) tags.add("Scam");
+                if (user.fake) tags.add("Fake");
+                if (!tags.isEmpty()) flags = TextUtils.join(", ", tags);
+            }
+        } else if (chatId != 0) {
+            TLRPC.Chat chat = getMessagesController().getChat(chatId);
+            dc = ModConfig.getDC(currentAccount, null, chat);
+            if (chat != null) {
+                username = ChatObject.getPublicUsername(chat);
+                ArrayList<String> tags = new ArrayList<>();
+                tags.add(ChatObject.isChannel(chat) && !chat.megagroup ? "Channel" : "Group");
+                if (chat.verified) tags.add("Verified");
+                if (chat.scam) tags.add("Scam");
+                if (chat.fake) tags.add("Fake");
+                flags = TextUtils.join(", ", tags);
+            }
+        }
+        if (!TextUtils.isEmpty(dc)) {
+            details.append("\nDC: ").append(dc);
+        }
+        if (!TextUtils.isEmpty(username)) {
+            details.append("\nUsername: @").append(username);
+        }
+        if (!TextUtils.isEmpty(flags)) {
+            details.append("\nType: ").append(flags);
+        }
+        final String copyAll = details.toString();
+        new AlertDialog.Builder(activity, resourceProvider)
+                .setTitle(getString(R.string.CherryGramProfileDetails))
+                .setMessage(copyAll)
+                .setPositiveButton(getString(R.string.Copy), (d, w) -> {
+                    AndroidUtilities.addToClipboard(idStr);
+                    Toast.makeText(activity, LocaleController.getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton(getString(R.string.CopyLink), (d, w) -> {
+                    AndroidUtilities.addToClipboard(copyAll);
+                    Toast.makeText(activity, LocaleController.getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(getString(R.string.Close), null)
+                .show();
     }
 }

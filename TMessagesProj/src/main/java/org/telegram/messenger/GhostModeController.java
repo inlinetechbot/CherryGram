@@ -20,6 +20,10 @@ public final class GhostModeController {
     private static final String KEY_MIGRATED = "migrated_v1";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_SEEN_ON_REPLY = "seen_on_reply";
+    private static final String KEY_HIDE_ONLINE = "hide_online";
+    private static final String KEY_HIDE_TYPING = "hide_typing";
+    private static final String KEY_HIDE_READ = "hide_read";
+    private static final String KEY_HIDE_STORY = "hide_story";
     private static final long FOLLOW_UP_DELAY_MS = 1000;
 
     private static final GhostModeController[] instances = new GhostModeController[UserConfig.MAX_ACCOUNT_COUNT];
@@ -41,6 +45,10 @@ public final class GhostModeController {
     private final SharedPreferences preferences;
     private volatile boolean enabled;
     private volatile boolean seenOnReply;
+    private volatile boolean hideOnline;
+    private volatile boolean hideTyping;
+    private volatile boolean hideReadReceipts;
+    private volatile boolean hideStoryViews;
 
     // Accessed only on Utilities.stageQueue. These are the exact read RPCs released by a successful reply.
     private final IdentityHashMap<TLObject, Boolean> replyReadRequests = new IdentityHashMap<>();
@@ -69,6 +77,10 @@ public final class GhostModeController {
             enabled = preferences.getBoolean(KEY_ENABLED, false);
         }
         seenOnReply = preferences.getBoolean(KEY_SEEN_ON_REPLY, true);
+        hideOnline = preferences.getBoolean(KEY_HIDE_ONLINE, true);
+        hideTyping = preferences.getBoolean(KEY_HIDE_TYPING, true);
+        hideReadReceipts = preferences.getBoolean(KEY_HIDE_READ, true);
+        hideStoryViews = preferences.getBoolean(KEY_HIDE_STORY, true);
     }
 
     public boolean isEnabled() {
@@ -76,15 +88,46 @@ public final class GhostModeController {
     }
 
     public boolean shouldHideOnlineStatus() {
-        return enabled;
+        return enabled && hideOnline;
+    }
+
+    public boolean isHideOnlineEnabled() {
+        return hideOnline;
+    }
+
+    public void setHideOnlineEnabled(boolean value) {
+        if (hideOnline == value) {
+            return;
+        }
+        hideOnline = value;
+        preferences.edit().putBoolean(KEY_HIDE_ONLINE, value).apply();
+        Utilities.stageQueue.postRunnable(() -> applyEnabledState(enabled));
     }
 
     public boolean shouldHideTyping() {
-        return enabled;
+        return enabled && hideTyping;
+    }
+
+    public boolean isHideTypingEnabled() {
+        return hideTyping;
+    }
+
+    public void setHideTypingEnabled(boolean value) {
+        hideTyping = value;
+        preferences.edit().putBoolean(KEY_HIDE_TYPING, value).apply();
     }
 
     public boolean shouldHideReadReceipts() {
-        return enabled;
+        return enabled && hideReadReceipts;
+    }
+
+    public boolean isHideReadReceiptsEnabled() {
+        return hideReadReceipts;
+    }
+
+    public void setHideReadReceiptsEnabled(boolean value) {
+        hideReadReceipts = value;
+        preferences.edit().putBoolean(KEY_HIDE_READ, value).apply();
     }
 
     public boolean isSeenOnReplyEnabled() {
@@ -97,7 +140,16 @@ public final class GhostModeController {
     }
 
     public boolean shouldHideStoryViews() {
-        return enabled;
+        return enabled && hideStoryViews;
+    }
+
+    public boolean isHideStoryViewsEnabled() {
+        return hideStoryViews;
+    }
+
+    public void setHideStoryViewsEnabled(boolean value) {
+        hideStoryViews = value;
+        preferences.edit().putBoolean(KEY_HIDE_STORY, value).apply();
     }
 
     public void setEnabled(boolean value) {
@@ -110,13 +162,13 @@ public final class GhostModeController {
     }
 
     public void applyOnlineStatusPolicy(TLObject object) {
-        if (enabled && object instanceof TL_account.updateStatus) {
+        if (shouldHideOnlineStatus() && object instanceof TL_account.updateStatus) {
             ((TL_account.updateStatus) object).offline = true;
         }
     }
 
     public boolean shouldSuppressTyping(TLObject object) {
-        return enabled && (object instanceof TLRPC.TL_messages_setTyping
+        return shouldHideTyping() && (object instanceof TLRPC.TL_messages_setTyping
                 || object instanceof TLRPC.TL_messages_setEncryptedTyping);
     }
 
@@ -124,7 +176,7 @@ public final class GhostModeController {
         if (replyReadRequests.remove(object) != null) {
             return false;
         }
-        return enabled && (object instanceof TLRPC.TL_messages_readHistory
+        return shouldHideReadReceipts() && (object instanceof TLRPC.TL_messages_readHistory
                 || object instanceof TLRPC.TL_messages_readEncryptedHistory
                 || object instanceof TLRPC.TL_messages_readDiscussion
                 || object instanceof TLRPC.TL_messages_readMessageContents
@@ -134,7 +186,7 @@ public final class GhostModeController {
     }
 
     public TLRPC.InputPeer getReplyPeer(TLObject object) {
-        if (!enabled || !seenOnReply) {
+        if (!shouldHideReadReceipts() || !seenOnReply) {
             return null;
         }
         if (object instanceof TLRPC.TL_messages_sendMessage) {
@@ -150,7 +202,7 @@ public final class GhostModeController {
     }
 
     public void onReplyMessageCompleted(TLRPC.InputPeer peer, TLRPC.TL_error error) {
-        if (!enabled || !seenOnReply || error != null || peer == null) {
+        if (!shouldHideReadReceipts() || !seenOnReply || error != null || peer == null) {
             return;
         }
         final long dialogId = getDialogId(peer);
@@ -162,7 +214,7 @@ public final class GhostModeController {
     }
 
     private void releaseReadReceiptAfterReply(TLRPC.InputPeer peer, int maxId) {
-        if (!enabled || !seenOnReply || maxId <= 0) {
+        if (!shouldHideReadReceipts() || !seenOnReply || maxId <= 0) {
             return;
         }
         TLRPC.TL_messages_readHistory request = new TLRPC.TL_messages_readHistory();
@@ -186,7 +238,7 @@ public final class GhostModeController {
     }
 
     public boolean shouldSuppressStoryView(TLObject object) {
-        return enabled && (object instanceof TL_stories.TL_stories_readStories
+        return shouldHideStoryViews() && (object instanceof TL_stories.TL_stories_readStories
                 || object instanceof TL_stories.TL_stories_incrementStoryViews);
     }
 
@@ -248,25 +300,25 @@ public final class GhostModeController {
     }
 
     public void onOnlineProducingActivityCompleted(TLRPC.TL_error error) {
-        if (enabled && error == null) {
+        if (shouldHideOnlineStatus() && error == null) {
             requestOfflineCorrection(true);
         }
     }
 
     public void onSelfOnlineUpdate() {
-        if (enabled) {
+        if (shouldHideOnlineStatus()) {
             requestOfflineCorrection(true);
         }
     }
 
     public void onForeground() {
-        if (enabled) {
+        if (shouldHideOnlineStatus()) {
             requestOfflineCorrection(true);
         }
     }
 
     public void onConnected() {
-        if (enabled) {
+        if (shouldHideOnlineStatus()) {
             requestOfflineCorrection(true);
         }
     }
@@ -290,7 +342,7 @@ public final class GhostModeController {
             final long expectedUserId = sessionUserId;
             followUpRunnable = () -> {
                 followUpRunnable = null;
-                if (!enabled || generation != expectedGeneration || sessionUserId != expectedUserId || !ensureActiveSession()) {
+                if (!shouldHideOnlineStatus() || generation != expectedGeneration || sessionUserId != expectedUserId || !ensureActiveSession()) {
                     return;
                 }
                 offlinePending = true;
@@ -316,7 +368,7 @@ public final class GhostModeController {
             }
             offlineRequestInFlight = false;
             offlineRequestToken = 0;
-            if (enabled && offlinePending) {
+            if (shouldHideOnlineStatus() && offlinePending) {
                 sendOfflineIfPossible();
             }
         });
@@ -328,7 +380,7 @@ public final class GhostModeController {
         }
         resetRuntimeState();
         sessionUserId = UserConfig.getInstance(currentAccount).getClientUserId();
-        if (enabled) {
+        if (shouldHideOnlineStatus()) {
             requestOfflineCorrectionInternal(true);
         } else if (sessionUserId != 0
                 && ConnectionsManager.getInstance(currentAccount).getPauseTime() == 0
@@ -346,7 +398,7 @@ public final class GhostModeController {
             resetRuntimeState();
             sessionUserId = userId;
         }
-        return enabled && userId != 0;
+        return shouldHideOnlineStatus() && userId != 0;
     }
 
     private void resetRuntimeState() {

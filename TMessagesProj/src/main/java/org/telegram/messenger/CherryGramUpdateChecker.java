@@ -89,6 +89,21 @@ public final class CherryGramUpdateChecker {
     }
 
     public static Release getPromptableRelease(Context context) {
+        Release release = getAvailableRelease(context);
+        if (release == null) {
+            return null;
+        }
+        SharedPreferences prefs = preferences(context);
+        long lastPrompt = prefs.getLong(REMINDER_AT, 0);
+        long now = System.currentTimeMillis();
+        if (prefs.getLong(REMINDER_VERSION, 0) == release.versionCode
+                && lastPrompt <= now && now - lastPrompt < REMINDER_INTERVAL_MS) {
+            return null;
+        }
+        return release;
+    }
+
+    public static Release getAvailableRelease(Context context) {
         if (!PACKAGE_NAME.equals(context.getPackageName())) {
             return null;
         }
@@ -104,12 +119,6 @@ public final class CherryGramUpdateChecker {
                 return null;
             }
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
-            return null;
-        }
-        long lastPrompt = prefs.getLong(REMINDER_AT, 0);
-        long now = System.currentTimeMillis();
-        if (prefs.getLong(REMINDER_VERSION, 0) == release.versionCode
-                && lastPrompt <= now && now - lastPrompt < REMINDER_INTERVAL_MS) {
             return null;
         }
         return release;

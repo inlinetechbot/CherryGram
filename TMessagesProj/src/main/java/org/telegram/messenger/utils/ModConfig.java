@@ -407,6 +407,132 @@ public class ModConfig {
         return -1;
     }
 
+    public static String getAccountLabel(long userId) {
+        if (userId == 0 || preferences == null) {
+            return "";
+        }
+        return preferences.getString("account_label_" + userId, "");
+    }
+
+    public static void setAccountLabel(long userId, String label) {
+        if (userId == 0 || editor == null) {
+            return;
+        }
+        String trimmed = label == null ? "" : label.trim();
+        if (trimmed.isEmpty()) {
+            editor.remove("account_label_" + userId);
+        } else {
+            editor.putString("account_label_" + userId, trimmed);
+        }
+        editor.apply();
+    }
+
+    public static boolean isHidePhoneNumber() {
+        return preferences.getBoolean("hidePhoneNumber", false);
+    }
+
+    public static void setHidePhoneNumber(boolean value) {
+        editor.putBoolean("hidePhoneNumber", value).apply();
+    }
+
+    public static boolean isConfirmBeforeCall() {
+        return preferences.getBoolean("confirmBeforeCall", false);
+    }
+
+    public static void setConfirmBeforeCall(boolean value) {
+        editor.putBoolean("confirmBeforeCall", value).apply();
+    }
+
+    public static boolean isConfirmBeforeSticker() {
+        return preferences.getBoolean("confirmBeforeSticker", false);
+    }
+
+    public static void setConfirmBeforeSticker(boolean value) {
+        editor.putBoolean("confirmBeforeSticker", value).apply();
+    }
+
+    public static boolean isConfirmBeforeVoice() {
+        return preferences.getBoolean("confirmBeforeVoice", false);
+    }
+
+    public static void setConfirmBeforeVoice(boolean value) {
+        editor.putBoolean("confirmBeforeVoice", value).apply();
+    }
+
+    public static boolean isHideForwardAuthor() {
+        return preferences.getBoolean("hideForwardAuthor", false);
+    }
+
+    public static void setHideForwardAuthor(boolean value) {
+        editor.putBoolean("hideForwardAuthor", value).apply();
+    }
+
+    public static boolean isHideStoriesBar() {
+        return preferences.getBoolean("hideStoriesBar", false);
+    }
+
+    public static void setHideStoriesBar(boolean value) {
+        editor.putBoolean("hideStoriesBar", value).apply();
+    }
+
+    public static boolean isDownloadSpeedBoost() {
+        return preferences.getBoolean("downloadSpeedBoost", false);
+    }
+
+    public static void setDownloadSpeedBoost(boolean value) {
+        editor.putBoolean("downloadSpeedBoost", value).apply();
+    }
+
+    public static final int DOUBLE_TAP_REACTION = 0;
+    public static final int DOUBLE_TAP_REPLY = 1;
+    public static final int DOUBLE_TAP_COPY = 2;
+    public static final int DOUBLE_TAP_FORWARD = 3;
+    public static final int DOUBLE_TAP_NONE = 4;
+    public static final int DOUBLE_TAP_COUNT = 5;
+
+    public static int getDoubleTapAction() {
+        int val = preferences.getInt("doubleTapAction", DOUBLE_TAP_REACTION);
+        return val >= 0 && val < DOUBLE_TAP_COUNT ? val : DOUBLE_TAP_REACTION;
+    }
+
+    public static void setDoubleTapAction(int action) {
+        if (action < 0 || action >= DOUBLE_TAP_COUNT) {
+            action = DOUBLE_TAP_REACTION;
+        }
+        editor.putInt("doubleTapAction", action).apply();
+    }
+
+    public static final int STICKER_SIZE_100 = 0;
+    public static final int STICKER_SIZE_85 = 1;
+    public static final int STICKER_SIZE_70 = 2;
+    public static final int STICKER_SIZE_55 = 3;
+    public static final int STICKER_SIZE_COUNT = 4;
+
+    public static int getStickerSizeMode() {
+        int mode = preferences.getInt("stickerSizeMode", STICKER_SIZE_100);
+        return mode >= 0 && mode < STICKER_SIZE_COUNT ? mode : STICKER_SIZE_100;
+    }
+
+    public static void setStickerSizeMode(int mode) {
+        if (mode < 0 || mode >= STICKER_SIZE_COUNT) {
+            mode = STICKER_SIZE_100;
+        }
+        editor.putInt("stickerSizeMode", mode).apply();
+    }
+
+    public static float getStickerSizeScale() {
+        switch (getStickerSizeMode()) {
+            case STICKER_SIZE_85:
+                return 0.85f;
+            case STICKER_SIZE_70:
+                return 0.70f;
+            case STICKER_SIZE_55:
+                return 0.55f;
+            default:
+                return 1.0f;
+        }
+    }
+
     private static ConnectionsManager getConnectionsManager(int account) {
         return ConnectionsManager.getInstance(account);
     }

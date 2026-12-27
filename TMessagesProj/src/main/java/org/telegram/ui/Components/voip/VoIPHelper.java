@@ -75,12 +75,27 @@ public class VoIPHelper {
 	private static final int VOIP_SUPPORT_ID = 4244000;
 
 	public static void startCall(TLRPC.User user, boolean videoCall, boolean canVideoCall, final Activity activity, TLRPC.UserFull userFull, AccountInstance accountInstance) {
+		startCall(user, videoCall, canVideoCall, activity, userFull, accountInstance, false);
+	}
+
+	private static void startCall(TLRPC.User user, boolean videoCall, boolean canVideoCall, final Activity activity, TLRPC.UserFull userFull, AccountInstance accountInstance, boolean confirmed) {
 		if (accountInstance == null ? MessagesController.getInstance(UserConfig.selectedAccount).isFrozen() : accountInstance.getMessagesController().isFrozen()) {
 			AccountFrozenAlert.show(accountInstance == null ? UserConfig.selectedAccount : accountInstance.getCurrentAccount());
 			return;
 		}
 		if (userFull != null && userFull.phone_calls_private) {
 			AlertsCreator.showCallsForbidden(activity, accountInstance.getCurrentAccount(), user.id, null);
+			return;
+		}
+		if (!confirmed && activity != null && user != null && org.telegram.messenger.utils.ModConfig.isConfirmBeforeCall()) {
+			String callType = LocaleController.getString(videoCall ? R.string.VideoCall : R.string.Call);
+			String name = ContactsController.formatName(user.first_name, user.last_name);
+			new AlertDialog.Builder(activity)
+					.setTitle(LocaleController.formatString(R.string.CherryGramConfirmCallTitle, callType))
+					.setMessage(name)
+					.setPositiveButton(callType, (dialog, which) -> startCall(user, videoCall, canVideoCall, activity, userFull, accountInstance, true))
+					.setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+					.show();
 			return;
 		}
 		if (ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState() != ConnectionsManager.ConnectionStateConnected) {

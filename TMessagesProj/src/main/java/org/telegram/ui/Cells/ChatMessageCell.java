@@ -8070,6 +8070,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                 } else {
                                     maxPhotoWidth = (int) (getParentWidth() * 0.5f);
                                 }
+                                if (documentAttachType == DOCUMENT_ATTACH_TYPE_STICKER) {
+                                    maxPhotoWidth = Math.max(dp(48), Math.round(maxPhotoWidth * org.telegram.messenger.utils.ModConfig.getStickerSizeScale()));
+                                }
                             } else if (documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND) {
                                 maxPhotoWidth = AndroidUtilities.roundMessageSize;
                                 photoImage.setAllowDecodeSingleFrame(true);

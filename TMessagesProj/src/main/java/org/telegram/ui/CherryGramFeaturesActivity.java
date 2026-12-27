@@ -3,6 +3,7 @@ package org.telegram.ui;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -19,10 +20,14 @@ import android.widget.Toast;
 import androidx.core.content.pm.PackageInfoCompat;
 
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.CherryGramUpdateChecker;
+import org.telegram.messenger.CherryGramUpdateDownload;
 import org.telegram.messenger.DeletedMessagesArchive;
+import org.telegram.messenger.EditedMessagesArchive;
 import org.telegram.messenger.GhostModeController;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
@@ -43,8 +48,8 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 
 import java.util.ArrayList;
 
-/** The account-scoped home for CherryGram features, themes, bots, and about links. */
-public class CherryGramFeaturesActivity extends BaseFragment {
+/** The account-scoped home for CherryGram features, themes, privacy, updater, bots, and about links. */
+public class CherryGramFeaturesActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 
     private static final int ID_THEME = 1;
     private static final int ID_ACCOUNT_MANAGER = 2;
@@ -66,6 +71,25 @@ public class CherryGramFeaturesActivity extends BaseFragment {
     private static final int ID_PRIVACY_POLICY = 18;
     private static final int ID_EMAIL = 19;
 
+    // Granular privacy & confirmations
+    private static final int ID_HIDE_ONLINE = 20;
+    private static final int ID_HIDE_TYPING = 21;
+    private static final int ID_HIDE_READ_RECEIPTS = 22;
+    private static final int ID_HIDE_STORY_VIEWS = 23;
+    private static final int ID_HIDE_PHONE = 24;
+    private static final int ID_CONFIRM_CALL = 25;
+    private static final int ID_CONFIRM_STICKER = 26;
+    private static final int ID_CONFIRM_VOICE = 27;
+
+    // Chats, edits & UI/performance
+    private static final int ID_KEEP_EDIT_HISTORY = 28;
+    private static final int ID_HIDE_FORWARD_AUTHOR = 29;
+    private static final int ID_DOUBLE_TAP_ACTION = 30;
+    private static final int ID_HIDE_STORIES_BAR = 31;
+    private static final int ID_STICKER_SIZE = 32;
+    private static final int ID_DOWNLOAD_BOOST = 33;
+    private static final int ID_CHECK_UPDATES = 34;
+
     private static final String WEBSITE_URL = "https://inlinetechbot.github.io/CherryGram/";
     private static final String PRIVACY_URL = "https://github.com/inlinetechbot/CherryGram/blob/main/PRIVACY.md";
     private static final String SUPPORT_EMAIL = "cherrybots451@gmail.com";
@@ -77,6 +101,38 @@ public class CherryGramFeaturesActivity extends BaseFragment {
     private LinearLayout companyHeaderView;
     private TextView companyTitleView;
     private TextView companyDescView;
+    private boolean pendingAutoInstall;
+
+    @Override
+    public boolean onFragmentCreate() {
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.appUpdateAvailable);
+        return super.onFragmentCreate();
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.appUpdateAvailable);
+        super.onFragmentDestroy();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.appUpdateAvailable) {
+            CherryGramUpdateDownload.Transfer job = CherryGramUpdateDownload.current();
+            if (pendingAutoInstall && job != null && !job.running) {
+                pendingAutoInstall = false;
+                if (job.isReady()) {
+                    Activity activity = getParentActivity();
+                    if (activity != null) {
+                        CherryGramUpdateDownload.install(activity);
+                    }
+                }
+            }
+            if (listView != null) {
+                listView.adapter.update(true);
+            }
+        }
+    }
 
     @Override
     public View createView(Context context) {
@@ -177,7 +233,7 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         items.add(UItem.asButton(ID_THEME, R.drawable.msg_theme, getString(R.string.CherryGramTheme), getCherryThemeName()));
         items.add(UItem.asShadow(getString(R.string.CherryGramThemeInfo)));
 
-        // Accounts (100 slots ON/OFF)
+        // Accounts (100 slots ON/OFF + Search + Labels)
         items.add(UItem.asHeader(getString(R.string.CherryGramAccountsHeader)));
         int totalActivated = UserConfig.getActivatedAccountsCount();
         int activeEnabled = ModConfig.getEnabledActivatedAccountCount();
@@ -185,22 +241,53 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         items.add(UItem.asButton(ID_ACCOUNT_MANAGER, R.drawable.settings_account, getString(R.string.CherryGramAccountManager), accountSummary));
         items.add(UItem.asShadow(getString(R.string.CherryGramAccountManagerInfo)));
 
-        // Privacy
+        // Privacy & Safety
         items.add(UItem.asHeader(getString(R.string.CherryGramPrivacy)));
+        GhostModeController ghost = GhostModeController.getInstance(currentAccount);
         items.add(UItem.asButtonCheck(ID_GHOST_MODE, getString(R.string.CherryGramGhostMode), getString(R.string.CherryGramGhostModeInfo))
-                .setChecked(GhostModeController.getInstance(currentAccount).isEnabled()));
-        if (GhostModeController.getInstance(currentAccount).isEnabled()) {
+                .setChecked(ghost.isEnabled()));
+        if (ghost.isEnabled()) {
+            items.add(UItem.asButtonCheck(ID_HIDE_ONLINE, getString(R.string.CherryGramHideOnline), getString(R.string.CherryGramHideOnlineInfo))
+                    .setChecked(ghost.isHideOnlineEnabled()));
+            items.add(UItem.asButtonCheck(ID_HIDE_TYPING, getString(R.string.CherryGramHideTyping), getString(R.string.CherryGramHideTypingInfo))
+                    .setChecked(ghost.isHideTypingEnabled()));
+            items.add(UItem.asButtonCheck(ID_HIDE_READ_RECEIPTS, getString(R.string.CherryGramHideReadReceipts), getString(R.string.CherryGramHideReadReceiptsInfo))
+                    .setChecked(ghost.isHideReadReceiptsEnabled()));
             items.add(UItem.asButtonCheck(ID_SEEN_ON_REPLY, getString(R.string.CherryGramSeenOnReply), getString(R.string.CherryGramSeenOnReplyInfo))
-                    .setChecked(GhostModeController.getInstance(currentAccount).isSeenOnReplyEnabled()));
+                    .setChecked(ghost.isSeenOnReplyEnabled()));
+            items.add(UItem.asButtonCheck(ID_HIDE_STORY_VIEWS, getString(R.string.CherryGramHideStoryViews), getString(R.string.CherryGramHideStoryViewsInfo))
+                    .setChecked(ghost.isHideStoryViewsEnabled()));
         }
+        items.add(UItem.asButtonCheck(ID_HIDE_PHONE, getString(R.string.CherryGramHidePhone), getString(R.string.CherryGramHidePhoneInfo))
+                .setChecked(ModConfig.isHidePhoneNumber()));
+        items.add(UItem.asButtonCheck(ID_CONFIRM_CALL, getString(R.string.CherryGramConfirmCall), getString(R.string.CherryGramConfirmCallInfo))
+                .setChecked(ModConfig.isConfirmBeforeCall()));
+        items.add(UItem.asButtonCheck(ID_CONFIRM_STICKER, getString(R.string.CherryGramConfirmSticker), getString(R.string.CherryGramConfirmStickerInfo))
+                .setChecked(ModConfig.isConfirmBeforeSticker()));
+        items.add(UItem.asButtonCheck(ID_CONFIRM_VOICE, getString(R.string.CherryGramConfirmVoice), getString(R.string.CherryGramConfirmVoiceInfo))
+                .setChecked(ModConfig.isConfirmBeforeVoice()));
         items.add(UItem.asShadow(null));
 
         // Chats & Messages
         items.add(UItem.asHeader(getString(R.string.CherryGramChatsMessages)));
         items.add(UItem.asButtonCheck(ID_KEEP_DELETED, getString(R.string.CherryGramKeepDeletedMessages), getString(R.string.CherryGramKeepDeletedMessagesInfo))
                 .setChecked(DeletedMessagesArchive.getInstance(currentAccount).isEnabled()));
+        items.add(UItem.asButtonCheck(ID_KEEP_EDIT_HISTORY, getString(R.string.CherryGramKeepEditHistory), getString(R.string.CherryGramKeepEditHistoryInfo))
+                .setChecked(EditedMessagesArchive.getInstance(currentAccount).isEnabled()));
+        items.add(UItem.asButtonCheck(ID_HIDE_FORWARD_AUTHOR, getString(R.string.CherryGramHideForwardAuthor), getString(R.string.CherryGramHideForwardAuthorInfo))
+                .setChecked(ModConfig.isHideForwardAuthor()));
+        items.add(UItem.asButton(ID_DOUBLE_TAP_ACTION, R.drawable.menu_reply, getString(R.string.CherryGramDoubleTapAction), getDoubleTapName()));
         items.add(UItem.asButton(ID_CLEAR_DELETED, getString(R.string.CherryGramClearDeletedMessages), null).red());
         items.add(UItem.asShadow(getString(R.string.CherryGramClearDeletedMessagesInfo)));
+
+        // UI & Performance
+        items.add(UItem.asHeader(getString(R.string.CherryGramUiSpeedSection)));
+        items.add(UItem.asButtonCheck(ID_HIDE_STORIES_BAR, getString(R.string.CherryGramHideStoriesBar), getString(R.string.CherryGramHideStoriesBarInfo))
+                .setChecked(ModConfig.isHideStoriesBar()));
+        items.add(UItem.asButton(ID_STICKER_SIZE, R.drawable.msg_sticker, getString(R.string.CherryGramStickerSize), getStickerSizeName()));
+        items.add(UItem.asButtonCheck(ID_DOWNLOAD_BOOST, getString(R.string.CherryGramDownloadBoost), getString(R.string.CherryGramDownloadBoostInfo))
+                .setChecked(ModConfig.isDownloadSpeedBoost()));
+        items.add(UItem.asShadow(null));
 
         // Calls & Voice
         items.add(UItem.asHeader(getString(R.string.CherryGramCallsVoice)));
@@ -218,9 +305,10 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         items.add(SettingsActivity.SettingCell.Factory.of(ID_BOT_COFFEE_MUSIC, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_gift, getString(R.string.CherryGramBotCoffeeMusic), "@TGCoffee_Musicbot"));
         items.add(UItem.asShadow(null));
 
-        // About CherryGram (centered logo + version)
+        // About CherryGram (centered logo + version + Check for Updates)
         items.add(UItem.asHeader(getString(R.string.CherryGramAbout)));
         items.add(UItem.asCustom(aboutHeaderView));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_CHECK_UPDATES, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.msg_download, getString(R.string.CherryGramCheckUpdates), getUpdateRowSubtitle()));
         items.add(UItem.asShadow(null));
 
         // Our channels
@@ -244,6 +332,25 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         items.add(UItem.asShadow(null));
     }
 
+    private String getUpdateRowSubtitle() {
+        CherryGramUpdateDownload.Transfer job = CherryGramUpdateDownload.current();
+        if (job != null && job.running) {
+            return job.progress < 0 ? getString(R.string.CherryGramUpdateDownloading)
+                    : LocaleController.formatString(R.string.CherryGramUpdatePercent, job.progress);
+        }
+        if (job != null && job.isReady()) {
+            return getString(R.string.CherryGramUpdateInstall);
+        }
+        Context context = getContext();
+        if (context != null) {
+            CherryGramUpdateChecker.Release available = CherryGramUpdateChecker.getAvailableRelease(context);
+            if (available != null) {
+                return LocaleController.formatString(R.string.CherryGramUpdateVersion, available.versionName);
+            }
+        }
+        return BuildVars.BUILD_VERSION_STRING;
+    }
+
     private void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_THEME) {
             showThemeSelector();
@@ -253,9 +360,38 @@ public class CherryGramFeaturesActivity extends BaseFragment {
             GhostModeController controller = GhostModeController.getInstance(currentAccount);
             controller.setEnabled(!controller.isEnabled());
             listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_ONLINE) {
+            GhostModeController controller = GhostModeController.getInstance(currentAccount);
+            controller.setHideOnlineEnabled(!controller.isHideOnlineEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_TYPING) {
+            GhostModeController controller = GhostModeController.getInstance(currentAccount);
+            controller.setHideTypingEnabled(!controller.isHideTypingEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_READ_RECEIPTS) {
+            GhostModeController controller = GhostModeController.getInstance(currentAccount);
+            controller.setHideReadReceiptsEnabled(!controller.isHideReadReceiptsEnabled());
+            listView.adapter.update(true);
         } else if (item.id == ID_SEEN_ON_REPLY) {
             GhostModeController controller = GhostModeController.getInstance(currentAccount);
             controller.setSeenOnReplyEnabled(!controller.isSeenOnReplyEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_STORY_VIEWS) {
+            GhostModeController controller = GhostModeController.getInstance(currentAccount);
+            controller.setHideStoryViewsEnabled(!controller.isHideStoryViewsEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_PHONE) {
+            ModConfig.setHidePhoneNumber(!ModConfig.isHidePhoneNumber());
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged);
+            listView.adapter.update(true);
+        } else if (item.id == ID_CONFIRM_CALL) {
+            ModConfig.setConfirmBeforeCall(!ModConfig.isConfirmBeforeCall());
+            listView.adapter.update(true);
+        } else if (item.id == ID_CONFIRM_STICKER) {
+            ModConfig.setConfirmBeforeSticker(!ModConfig.isConfirmBeforeSticker());
+            listView.adapter.update(true);
+        } else if (item.id == ID_CONFIRM_VOICE) {
+            ModConfig.setConfirmBeforeVoice(!ModConfig.isConfirmBeforeVoice());
             listView.adapter.update(true);
         } else if (item.id == ID_NO_MIC_BLINK) {
             SharedConfig.setNoMicBlink(!SharedConfig.isNoMicBlink());
@@ -267,16 +403,38 @@ public class CherryGramFeaturesActivity extends BaseFragment {
             DeletedMessagesArchive archive = DeletedMessagesArchive.getInstance(currentAccount);
             archive.setEnabled(!archive.isEnabled());
             listView.adapter.update(true);
+        } else if (item.id == ID_KEEP_EDIT_HISTORY) {
+            EditedMessagesArchive archive = EditedMessagesArchive.getInstance(currentAccount);
+            archive.setEnabled(!archive.isEnabled());
+            listView.adapter.update(true);
+        } else if (item.id == ID_HIDE_FORWARD_AUTHOR) {
+            ModConfig.setHideForwardAuthor(!ModConfig.isHideForwardAuthor());
+            listView.adapter.update(true);
+        } else if (item.id == ID_DOUBLE_TAP_ACTION) {
+            showDoubleTapSelector();
+        } else if (item.id == ID_HIDE_STORIES_BAR) {
+            ModConfig.setHideStoriesBar(!ModConfig.isHideStoriesBar());
+            NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.storiesEnabledUpdate);
+            listView.adapter.update(true);
+        } else if (item.id == ID_STICKER_SIZE) {
+            showStickerSizeSelector();
+        } else if (item.id == ID_DOWNLOAD_BOOST) {
+            ModConfig.setDownloadSpeedBoost(!ModConfig.isDownloadSpeedBoost());
+            listView.adapter.update(true);
         } else if (item.id == ID_CLEAR_DELETED) {
             new AlertDialog.Builder(getContext(), resourceProvider)
                     .setTitle(getString(R.string.CherryGramClearDeletedMessages))
                     .setMessage(getString(R.string.CherryGramClearDeletedMessagesConfirm))
                     .setNegativeButton(getString(R.string.CancelRound), null)
-                    .setPositiveButton(getString(R.string.CacheClear), (dialog, which) ->
-                            DeletedMessagesArchive.getInstance(currentAccount).clearAll(() -> listView.adapter.update(true)))
+                    .setPositiveButton(getString(R.string.CacheClear), (dialog, which) -> {
+                        DeletedMessagesArchive.getInstance(currentAccount).clearAll(() -> listView.adapter.update(true));
+                        EditedMessagesArchive.getInstance(currentAccount).clearAll(null);
+                    })
                     .show();
         } else if (item.id == ID_VOICE_EFFECTS) {
             showVoiceEffectSelector();
+        } else if (item.id == ID_CHECK_UPDATES) {
+            checkForUpdatesManually();
         } else if (item.id == ID_BOT_MANAGEMENT) {
             MessagesController.getInstance(currentAccount).openByUserName("CherryMNGbot", this, 0);
         } else if (item.id == ID_BOT_CHERRY_MUSIC) {
@@ -297,6 +455,120 @@ public class CherryGramFeaturesActivity extends BaseFragment {
             Browser.openUrl(getContext(), PRIVACY_URL);
         } else if (item.id == ID_EMAIL) {
             openSupportEmail();
+        }
+    }
+
+    private void checkForUpdatesManually() {
+        Activity activity = getParentActivity();
+        if (activity == null) {
+            return;
+        }
+        CherryGramUpdateDownload.Transfer job = CherryGramUpdateDownload.current();
+        if (job != null && job.isReady()) {
+            CherryGramUpdateDownload.install(activity);
+            return;
+        }
+        if (job != null && job.running) {
+            Toast.makeText(activity, getUpdateRowSubtitle(), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(activity, getString(R.string.CherryGramCheckUpdatesChecking), Toast.LENGTH_SHORT).show();
+        CherryGramUpdateChecker.check(activity.getApplicationContext(), true, () -> {
+            Activity currentActivity = getParentActivity();
+            if (currentActivity == null) {
+                return;
+            }
+            CherryGramUpdateChecker.Release release = CherryGramUpdateChecker.getAvailableRelease(currentActivity);
+            if (release != null) {
+                new AlertDialog.Builder(currentActivity, resourceProvider)
+                        .setTitle(getString(R.string.CherryGramUpdateTitle))
+                        .setMessage(LocaleController.formatString(R.string.CherryGramUpdateMessage, BuildVars.BUILD_VERSION_STRING, release.versionName))
+                        .setPositiveButton(getString(R.string.CherryGramUpdateNow), (d, w) -> {
+                            pendingAutoInstall = true;
+                            CherryGramUpdateDownload.start(currentActivity, release);
+                            if (listView != null) {
+                                listView.adapter.update(true);
+                            }
+                        })
+                        .setNegativeButton(getString(R.string.CherryGramUpdateLater), null)
+                        .show();
+            } else {
+                new AlertDialog.Builder(currentActivity, resourceProvider)
+                        .setTitle(getString(R.string.CherryGramCheckUpdates))
+                        .setMessage(LocaleController.formatString(R.string.CherryGramCheckUpdatesLatest, BuildVars.BUILD_VERSION_STRING))
+                        .setPositiveButton(getString(R.string.OK), null)
+                        .show();
+            }
+            if (listView != null) {
+                listView.adapter.update(true);
+            }
+        });
+    }
+
+    private void showDoubleTapSelector() {
+        CharSequence[] options = new CharSequence[] {
+                getString(R.string.CherryGramDoubleTapReaction),
+                getString(R.string.CherryGramDoubleTapReply),
+                getString(R.string.CherryGramDoubleTapCopy),
+                getString(R.string.CherryGramDoubleTapForward),
+                getString(R.string.CherryGramDoubleTapNone)
+        };
+        int selected = ModConfig.getDoubleTapAction();
+        CharSequence[] displayed = options.clone();
+        displayed[selected] = "\u2713 " + displayed[selected];
+        new AlertDialog.Builder(getContext(), resourceProvider)
+                .setTitle(getString(R.string.CherryGramDoubleTapAction))
+                .setItems(displayed, (dialog, which) -> {
+                    ModConfig.setDoubleTapAction(which);
+                    listView.adapter.update(true);
+                })
+                .show();
+    }
+
+    private String getDoubleTapName() {
+        switch (ModConfig.getDoubleTapAction()) {
+            case ModConfig.DOUBLE_TAP_REPLY:
+                return getString(R.string.CherryGramDoubleTapReply);
+            case ModConfig.DOUBLE_TAP_COPY:
+                return getString(R.string.CherryGramDoubleTapCopy);
+            case ModConfig.DOUBLE_TAP_FORWARD:
+                return getString(R.string.CherryGramDoubleTapForward);
+            case ModConfig.DOUBLE_TAP_NONE:
+                return getString(R.string.CherryGramDoubleTapNone);
+            default:
+                return getString(R.string.CherryGramDoubleTapReaction);
+        }
+    }
+
+    private void showStickerSizeSelector() {
+        CharSequence[] options = new CharSequence[] {
+                getString(R.string.CherryGramStickerSize100),
+                getString(R.string.CherryGramStickerSize85),
+                getString(R.string.CherryGramStickerSize70),
+                getString(R.string.CherryGramStickerSize55)
+        };
+        int selected = ModConfig.getStickerSizeMode();
+        CharSequence[] displayed = options.clone();
+        displayed[selected] = "\u2713 " + displayed[selected];
+        new AlertDialog.Builder(getContext(), resourceProvider)
+                .setTitle(getString(R.string.CherryGramStickerSize))
+                .setItems(displayed, (dialog, which) -> {
+                    ModConfig.setStickerSizeMode(which);
+                    listView.adapter.update(true);
+                })
+                .show();
+    }
+
+    private String getStickerSizeName() {
+        switch (ModConfig.getStickerSizeMode()) {
+            case ModConfig.STICKER_SIZE_85:
+                return getString(R.string.CherryGramStickerSize85);
+            case ModConfig.STICKER_SIZE_70:
+                return getString(R.string.CherryGramStickerSize70);
+            case ModConfig.STICKER_SIZE_55:
+                return getString(R.string.CherryGramStickerSize55);
+            default:
+                return getString(R.string.CherryGramStickerSize100);
         }
     }
 

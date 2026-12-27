@@ -113,14 +113,15 @@ jobs:
 
           APK="TMessagesProj_App/build/outputs/apk/afat/release/app.apk"
           test -f "$APK"
+          APP_VER=$(grep -E '^APP_VERSION_NAME=' gradle.properties | cut -d= -f2 | tr -d '\r')
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | head -n 10
-          cp "$APK" "$RUNNER_TEMP/apk-output/CherryGram-v13.4.0-signed.apk"
-          sha256sum "$RUNNER_TEMP/apk-output/CherryGram-v13.4.0-signed.apk"
+          cp "$APK" "$RUNNER_TEMP/apk-output/CherryGram-v${APP_VER}-signed.apk"
+          sha256sum "$RUNNER_TEMP/apk-output/CherryGram-v${APP_VER}-signed.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: cherrygram-signed-apk
-          path: ${{ runner.temp }}/apk-output/CherryGram-v13.4.0-signed.apk
+          path: ${{ runner.temp }}/apk-output/CherryGram-v*-signed.apk
           if-no-files-found: error
           retention-days: 14

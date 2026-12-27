@@ -1302,6 +1302,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+    public final static int OPTION_CHERRY_DETAILS = 120;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -1970,6 +1971,25 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            int cherryDoubleTap = org.telegram.messenger.utils.ModConfig.getDoubleTapAction();
+            if (cherryDoubleTap == org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_NONE) {
+                return false;
+            }
+            if (cherryDoubleTap != org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_REACTION) {
+                MessageObject msgObj = null;
+                if (view instanceof ChatMessageCell) {
+                    msgObj = ((ChatMessageCell) view).getPrimaryMessageObject();
+                } else if (view instanceof ChatActionCell) {
+                    msgObj = ((ChatActionCell) view).getMessageObject();
+                }
+                if (msgObj == null || msgObj.isDateObject || msgObj.isSending() || actionBar.isActionModeShowed() || isSecretChat() || isInScheduleMode() || msgObj.isSponsored() || msgObj.isCherryGramDeleted()) {
+                    return false;
+                }
+                if (cherryDoubleTap == org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_FORWARD && msgObj.messageOwner != null && msgObj.messageOwner.noforwards) {
+                    return false;
+                }
+                return true;
+            }
             String reactionStringSetting = getMediaDataController().getDoubleTapReaction();
             TLRPC.TL_availableReaction reaction = getMediaDataController().getReactionsMap().get(reactionStringSetting);
             if (reaction == null && (reactionStringSetting == null || !reactionStringSetting.startsWith("animated_"))) {
@@ -2007,6 +2027,24 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             } else {
+                return;
+            }
+            int cherryDoubleTap = org.telegram.messenger.utils.ModConfig.getDoubleTapAction();
+            if (cherryDoubleTap == org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_NONE) {
+                return;
+            }
+            if (cherryDoubleTap != org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_REACTION) {
+                selectedObject = messageObject;
+                selectedObjectGroup = getGroup(messageObject.getGroupId());
+                if (cherryDoubleTap == org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_REPLY) {
+                    processSelectedOption(OPTION_REPLY);
+                } else if (cherryDoubleTap == org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_COPY) {
+                    processSelectedOption(OPTION_COPY);
+                } else if (cherryDoubleTap == org.telegram.messenger.utils.ModConfig.DOUBLE_TAP_FORWARD) {
+                    processSelectedOption(OPTION_FORWARD);
+                }
+                selectedObject = null;
+                selectedObjectGroup = null;
                 return;
             }
             if (messageObject.isSecret() || !messageObject.canSetReaction() || messageObject.isExpiredStory() || messageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {
@@ -35657,6 +35695,10 @@ public class ChatActivity extends BaseFragment implements
                 getMediaDataController().addRecentSticker(MediaDataController.TYPE_FAVE, selectedObject, selectedObject.getDocument(), (int) (System.currentTimeMillis() / 1000), true);
                 break;
             }
+            case OPTION_CHERRY_DETAILS: {
+                showCherryMessageDetails(selectedObject);
+                break;
+            }
             case OPTION_COPY_LINK: {
                 TLRPC.TL_channels_exportMessageLink req = new TLRPC.TL_channels_exportMessageLink();
                 if (selectedObject == replyingMessageObject && isComments) {
@@ -47874,6 +47916,56 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
+        if (selectedObject != null && selectedObject.getId() > 0 && !selectedObject.isSponsored()) {
+            items.add(getString(R.string.CherryGramMessageDetails));
+            options.add(OPTION_CHERRY_DETAILS);
+            icons.add(R.drawable.msg_info);
+        }
+    }
+
+    private void showCherryMessageDetails(MessageObject msg) {
+        if (msg == null || msg.messageOwner == null || getParentActivity() == null) {
+            return;
+        }
+        final long chatOrDialogId = msg.getDialogId();
+        final long senderId = msg.getSenderId();
+        final int msgId = msg.getId();
+        final StringBuilder info = new StringBuilder();
+        info.append("Message ID: ").append(msgId);
+        info.append("\nChat ID: ").append(chatOrDialogId);
+        if (senderId != 0) {
+            info.append("\nSender ID: ").append(senderId);
+        }
+        info.append("\nDate: ").append(java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(msg.messageOwner.date * 1000L)));
+        if (msg.messageOwner.edit_date > 0) {
+            info.append("\nEdited: ").append(java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(msg.messageOwner.edit_date * 1000L)));
+        }
+        org.telegram.messenger.EditedMessagesArchive.getInstance(currentAccount).getEditHistory(chatOrDialogId, msgId, entries -> {
+            if (getParentActivity() == null) {
+                return;
+            }
+            StringBuilder full = new StringBuilder(info);
+            full.append("\n\n").append(getString(R.string.CherryGramEditHistory)).append(":");
+            if (entries == null || entries.isEmpty()) {
+                full.append("\n").append(getString(R.string.CherryGramNoEditHistory));
+            } else {
+                java.text.DateFormat df = java.text.DateFormat.getDateTimeInstance();
+                for (int i = 0; i < entries.size(); i++) {
+                    org.telegram.messenger.EditedMessagesArchive.EditEntry e = entries.get(i);
+                    full.append("\n\n[").append(df.format(new java.util.Date(e.editedAtSeconds * 1000L))).append("]\n").append(e.oldText);
+                }
+            }
+            final String summaryText = full.toString();
+            new AlertDialog.Builder(getParentActivity(), themeDelegate)
+                    .setTitle(getString(R.string.CherryGramMessageDetails))
+                    .setMessage(summaryText)
+                    .setPositiveButton(getString(R.string.Copy), (d, w) -> {
+                        AndroidUtilities.addToClipboard(summaryText);
+                        Toast.makeText(getParentActivity(), LocaleController.getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton(getString(R.string.Close), null)
+                    .show();
+        });
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {
