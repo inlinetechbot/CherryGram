@@ -41,26 +41,28 @@ jobs:
         env:
           CHERRYGRAM_APP_ID: ${{ secrets.CHERRYGRAM_APP_ID }}
           CHERRYGRAM_APP_HASH: ${{ secrets.CHERRYGRAM_APP_HASH }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          trap 'rm -f -- local.properties TMessagesProj_App/google-services.json' EXIT
+          trap 'rm -f -- local.properties TMessagesProj_App/google-services.json "$RUNNER_TEMP/cherrygram-release.jks"' EXIT
 
           KEYSTORE_PATH="$RUNNER_TEMP/cherrygram-release.jks"
-          mkdir -p "$RUNNER_TEMP/keystore-bundle" "$RUNNER_TEMP/apk-output"
+          mkdir -p "$RUNNER_TEMP/apk-output"
 
-          keytool -genkeypair -noprompt \
-            -keystore "$KEYSTORE_PATH" \
-            -storetype PKCS12 \
-            -alias cherrygram \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$RELEASE_STORE_PASSWORD" \
-            -keypass "$RELEASE_KEY_PASSWORD" \
-            -dname "CN=CherryGram, OU=Alfabots, O=Deepak and Ruhi, L=IN, ST=IN, C=IN"
-
-          cp "$KEYSTORE_PATH" "$RUNNER_TEMP/keystore-bundle/cherrygram-release.jks"
-          keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$RELEASE_STORE_PASSWORD" -alias cherrygram > "$RUNNER_TEMP/keystore-bundle/keystore-info.txt"
+          if [[ -n "${RELEASE_KEYSTORE_BASE64:-}" ]]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          else
+            keytool -genkeypair -noprompt \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -alias cherrygram \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$RELEASE_STORE_PASSWORD" \
+              -keypass "$RELEASE_KEY_PASSWORD" \
+              -dname "CN=CherryGram, OU=Alfabots, O=Deepak and Ruhi, L=IN, ST=IN, C=IN"
+          fi
 
           python3 - <<'PY'
           import json, os
@@ -120,12 +122,5 @@ jobs:
         with:
           name: cherrygram-signed-apk
           path: ${{ runner.temp }}/apk-output/CherryGram-v13.4.0-signed.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cherrygram-keystore
-          path: ${{ runner.temp }}/keystore-bundle
           if-no-files-found: error
           retention-days: 14
