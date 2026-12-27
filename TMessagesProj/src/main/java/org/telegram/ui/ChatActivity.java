@@ -47961,7 +47961,7 @@ public class ChatActivity extends BaseFragment implements
                     .setMessage(summaryText)
                     .setPositiveButton(getString(R.string.Copy), (d, w) -> {
                         AndroidUtilities.addToClipboard(summaryText);
-                        Toast.makeText(getParentActivity(), LocaleController.getString(R.string.TextCopied), Toast.LENGTH_SHORT).show();
+                        android.widget.Toast.makeText(getParentActivity(), LocaleController.getString(R.string.TextCopied), android.widget.Toast.LENGTH_SHORT).show();
                     })
                     .setNegativeButton(getString(R.string.Close), null)
                     .show();
