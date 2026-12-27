@@ -204,7 +204,7 @@ public final class UpdaterAcceptanceActivity extends Activity {
 
     private CherryGramUpdateChecker.Release release(String hash) throws Exception {
         String tag = "v" + candidateVersion;
-        String root = "https://github.com/unxsaid/CherryGram/releases/";
+        String root = "https://github.com/inlinetechbot/CherryGram/releases/";
         JSONObject json = new JSONObject()
                 .put("packageName", "com.unxsaid.cherrygram")
                 .put("versionName", candidateVersion)

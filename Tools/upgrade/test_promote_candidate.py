@@ -33,7 +33,7 @@ class PromoteCandidateTest(unittest.TestCase):
             return ""
 
         with patch.object(promotion, "command", fake):
-            promotion.promote(self.bundle, self.base, "unxsaid/CherryGram", dry_run=True)
+            promotion.promote(self.bundle, self.base, "inlinetechbot/CherryGram", dry_run=True)
         self.assertIn(("git", "apply", "--check", "--binary", str(self.bundle / "candidate.patch")), calls)
         self.assertFalse(any(args[:2] == ("gh", "pr") or args[:2] == ("git", "push") for args in calls))
 
@@ -54,7 +54,7 @@ class PromoteCandidateTest(unittest.TestCase):
 
         with patch.object(promotion, "command", fake):
             with self.assertRaisesRegex(SystemExit, "main changed"):
-                promotion.promote(self.bundle, "d" * 40, "unxsaid/CherryGram", dry_run=True)
+                promotion.promote(self.bundle, "d" * 40, "inlinetechbot/CherryGram", dry_run=True)
         self.assertFalse(any(args[:2] == ("git", "apply") for args in calls))
 
     def test_invalid_candidate_revision_is_rejected(self):

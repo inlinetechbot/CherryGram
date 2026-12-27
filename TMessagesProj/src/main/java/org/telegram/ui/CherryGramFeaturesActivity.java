@@ -65,8 +65,8 @@ public class CherryGramFeaturesActivity extends BaseFragment {
     private static final int ID_PRIVACY_POLICY = 18;
     private static final int ID_EMAIL = 19;
 
-    private static final String WEBSITE_URL = "https://unxsaid.github.io/CherryGram/";
-    private static final String PRIVACY_URL = "https://github.com/unxsaid/CherryGram/blob/main/PRIVACY.md";
+    private static final String WEBSITE_URL = "https://inlinetechbot.github.io/CherryGram/";
+    private static final String PRIVACY_URL = "https://github.com/inlinetechbot/CherryGram/blob/main/PRIVACY.md";
     private static final String SUPPORT_EMAIL = "cherrybots451@gmail.com";
 
     private UniversalRecyclerView listView;
@@ -206,7 +206,7 @@ public class CherryGramFeaturesActivity extends BaseFragment {
         items.add(UItem.asHeader(getString(R.string.CherryGramSupports)));
         items.add(UItem.asButton(ID_OWNER_1, R.drawable.settings_account, getString(R.string.CherryGramCreatedBy), getString(R.string.CherryGramCreatorValue)));
         items.add(UItem.asButton(ID_OWNER_2, R.drawable.settings_account, getString(R.string.CherryGramCoOwner), getString(R.string.CherryGramCoOwnerValue)));
-        items.add(UItem.asButton(ID_WEBSITE, R.drawable.menu_website, getString(R.string.CherryGramWebsite), "unxsaid.github.io"));
+        items.add(UItem.asButton(ID_WEBSITE, R.drawable.menu_website, getString(R.string.CherryGramWebsite), "inlinetechbot.github.io"));
         items.add(UItem.asButton(ID_PRIVACY_POLICY, R.drawable.settings_policy, getString(R.string.CherryGramPrivacyPolicy), null));
         items.add(UItem.asButton(ID_EMAIL, R.drawable.send_outline, getString(R.string.CherryGramEmail), SUPPORT_EMAIL));
         items.add(UItem.asShadow(null));

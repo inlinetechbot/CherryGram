@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
  */
 public final class CherryGramUpdateChecker {
     private static final String PACKAGE_NAME = CherryGramUpdateTrust.PACKAGE;
-    private static final String MANIFEST_URL = "https://unxsaid.github.io/CherryGram/updates/android.json";
+    private static final String MANIFEST_URL = "https://inlinetechbot.github.io/CherryGram/updates/android.json";
     private static final long CHECK_INTERVAL_MS = TimeUnit.HOURS.toMillis(24);
     private static final long REMINDER_INTERVAL_MS = TimeUnit.DAYS.toMillis(3);
     private static final int MAX_BYTES = 16 * 1024;

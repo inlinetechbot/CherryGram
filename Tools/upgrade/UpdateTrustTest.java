@@ -4,7 +4,7 @@ import java.net.URL;
 
 public final class UpdateTrustTest {
     public static void main(String[] args) throws Exception {
-        String releases = "https://github.com/unxsaid/CherryGram/releases/";
+        String releases = "https://github.com/inlinetechbot/CherryGram/releases/";
         String tag = releases + "tag/v13.3.1";
         String apk = releases + "download/v13.3.1/CherryGram-v13.3.1.apk";
         String hash = "a".repeat(64);

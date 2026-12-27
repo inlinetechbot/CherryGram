@@ -6,8 +6,8 @@ import java.util.Locale;
 final class CherryGramUpdateTrust {
     static final String PACKAGE = "com.unxsaid.cherrygram";
     // Public fingerprint for the owner-approved 2026 production signer.
-    static final String PRODUCTION_CERT_SHA256 = "305ad0e48f841ebc0012f9a89b26f5d3d3133ceae955a43bf9db1a8ae50cc8cd";
-    private static final String RELEASES = "https://github.com/unxsaid/CherryGram/releases/";
+    static final String PRODUCTION_CERT_SHA256 = "2bbca92607cac8001d55828cc9cd1be98a0ecf6e472c23183823e3509364c9fd";
+    private static final String RELEASES = "https://github.com/inlinetechbot/CherryGram/releases/";
 
     private CherryGramUpdateTrust() {}
 

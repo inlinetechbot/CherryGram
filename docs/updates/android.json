@@ -1,9 +1,9 @@
 {
   "packageName": "com.unxsaid.cherrygram",
-  "versionName": "13.3.2",
-  "versionCode": 73479,
+  "versionName": "13.4.0",
+  "versionCode": 73719,
   "minSdk": 23,
-  "releaseUrl": "https://github.com/unxsaid/CherryGram/releases/tag/v13.3.2",
-  "apkUrl": "https://github.com/unxsaid/CherryGram/releases/download/v13.3.2/CherryGram-v13.3.2.apk",
-  "sha256": "1962b17c801539a845aae7a7174c745422f9c875c3853d2e2e6a32f9aef359ad"
+  "releaseUrl": "https://github.com/inlinetechbot/CherryGram/releases/tag/v13.4.0",
+  "apkUrl": "https://github.com/inlinetechbot/CherryGram/releases/download/v13.4.0/CherryGram-v13.4.0.apk",
+  "sha256": "60d5f9115d0fe837b468379df783c512c554984aa5f32e378715781084c56bed"
 }

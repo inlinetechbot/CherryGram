@@ -37,7 +37,7 @@ def load(directory, base):
 
 
 def promote(directory, base, repository, dry_run=False):
-    require(repository == "unxsaid/CherryGram", "Candidate promotion is restricted to the official repository")
+    require(repository == "inlinetechbot/CherryGram", "Candidate promotion is restricted to the official repository")
     require(bool(re.fullmatch(r"[0-9a-f]{40}", base)), "Base commit is invalid")
     metadata, patch_path = load(directory, base)
     command("git", "fetch", "origin", "main")

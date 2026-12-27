@@ -6,7 +6,7 @@ async function showRelease() {
 
   const release = await response.json();
   const version = release.versionName;
-  const base = "https://github.com/unxsaid/CherryGram/releases";
+  const base = "https://github.com/inlinetechbot/CherryGram/releases";
   if (release.packageName !== "com.unxsaid.cherrygram"
       || typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)
       || !Number.isSafeInteger(release.versionCode) || release.versionCode < 73479

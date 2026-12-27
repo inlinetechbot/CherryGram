@@ -20,6 +20,6 @@ Open source improves transparency and makes independent review possible. It does
 
 Official source and releases are published only at:
 
-- https://github.com/unxsaid/CherryGram
-- https://unxsaid.github.io/CherryGram/
+- https://github.com/inlinetechbot/CherryGram
+- https://inlinetechbot.github.io/CherryGram/
 - https://t.me/Alfabots_update

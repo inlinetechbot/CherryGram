@@ -10,7 +10,7 @@ import zipfile
 from collections import Counter
 
 APP = "com.unxsaid.cherrygram"
-RELEASES = "https://github.com/unxsaid/CherryGram/releases"
+RELEASES = "https://github.com/inlinetechbot/CherryGram/releases"
 JAVA = "TMessagesProj/src/main/java/org/telegram/"
 WIRE = "TMessagesProj/jni/"
 RES = "TMessagesProj/src/main/res/values/strings.xml"

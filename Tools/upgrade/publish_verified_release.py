@@ -11,9 +11,9 @@ from stage_release_site import load_manifest, sha256, validate_manifest
 from validate import require
 
 
-REPOSITORY = "unxsaid/CherryGram"
+REPOSITORY = "inlinetechbot/CherryGram"
 API = f"repos/{REPOSITORY}"
-LIVE_MANIFEST = "https://unxsaid.github.io/CherryGram/updates/android.json"
+LIVE_MANIFEST = "https://inlinetechbot.github.io/CherryGram/updates/android.json"
 
 
 def command(*args):

@@ -6,35 +6,34 @@ CherryGram is a feature-rich, open-source Telegram client for Android focused on
 
 ## Download
 
-- [Download the latest official release](https://github.com/unxsaid/CherryGram/releases/latest)
-- [Visit the official website](https://unxsaid.github.io/CherryGram/)
+- [Download the latest official release](https://github.com/inlinetechbot/CherryGram/releases/latest)
+- [Visit the official website](https://inlinetechbot.github.io/CherryGram/)
 
 Only install APKs published through the official CherryGram repository and links above.
 
 ## Highlights
 
-- Advanced Ghost Mode and privacy controls
-- Read-message, Seen on Reply, typing/recording, and story-view controls
+- 4 UI Themes (Default, Cherry Red, Midnight Noir, Rose Light)
+- Advanced Ghost Mode and Seen on Reply privacy controls
 - Keep Deleted Messages for eligible, locally received cloud messages
-- Up to 100 account slots with distinct Java/native account mapping
-- Data-center information in profiles
+- Up to 100 account slots with individual ON/OFF Account Manager switches
+- Profile numeric ID and data-center information (`ID · DC`) with tap-to-copy
 - Selected Audio, Voice Effects, and device-audio improvements for calls
 - No Mic Blink option
-- A dedicated CherryGram Features hub
-- Polished light and dark theme support
+- Official Bots (`@CherryMNGbot`, `@Cherry_RedioBot`, `@TGCoffee_Musicbot`) and About CherryGram hub
 
 Privacy-sensitive options are intentionally bounded. CherryGram does not advertise protected-content or view-once bypasses. Some call features depend on device, Android version, audio route, and Telegram call conditions.
 
 ## Installation
 
-1. Open the [latest GitHub Release](https://github.com/unxsaid/CherryGram/releases/latest).
+1. Open the [latest GitHub Release](https://github.com/inlinetechbot/CherryGram/releases/latest).
 2. Download the single `CherryGram-v*.apk` asset.
 3. Verify its SHA-256 value against the release notes.
 4. Allow installation from your browser or file manager when Android asks, then install the APK.
 
 Updating with a newer official APK preserves app data when the signing identity matches.
 
-Updater-enabled versions check the [official Android manifest](https://unxsaid.github.io/CherryGram/updates/android.json), download the APK from the official GitHub release, and verify its checksum, identity and signing certificate. Android asks for approval before installing the update.
+Updater-enabled versions check the [official Android manifest](https://inlinetechbot.github.io/CherryGram/updates/android.json), download the APK from the official GitHub release, and verify its checksum, identity and signing certificate. Android asks for approval before installing the update.
 
 ## Build from source
 
@@ -49,7 +48,7 @@ Updater-enabled versions check the [official Android manifest](https://unxsaid.g
 ### Setup
 
 ```bash
-git clone --recursive https://github.com/unxsaid/CherryGram.git
+git clone --recursive https://github.com/inlinetechbot/CherryGram.git
 cd CherryGram
 ```
 
@@ -84,8 +83,9 @@ CherryGram includes no project website analytics, tracking pixels, or cookies. S
 
 ## Official links
 
-- Source: [https://github.com/inlinetechbot/CherryGram)
+- Source: https://github.com/inlinetechbot/CherryGram
 - Telegram channel: https://t.me/Alfabots_update
+- Support channel: https://t.me/Alfabots_support
 - Deepak: https://t.me/unxsaid
 - Ruhi: https://t.me/ll_cherruu
 

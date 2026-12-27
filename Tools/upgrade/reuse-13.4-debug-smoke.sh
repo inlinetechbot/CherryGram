@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[[ "$GITHUB_REPOSITORY" == 'unxsaid/CherryGram' && "$GITHUB_REF" == refs/heads/main ]]
+[[ "$GITHUB_REPOSITORY" == 'inlinetechbot/CherryGram' && "$GITHUB_REF" == refs/heads/main ]]
 grep -Fxq 'APP_VERSION_NAME=13.4.0' gradle.properties
 grep -Fxq 'APP_VERSION_CODE=7371' gradle.properties
 run=46908800131
 revision=e1020eb245a64bb03467ea2000017a814c0f7ba8
 root="repos/$GITHUB_REPOSITORY/actions/runs/$run"
 gh api "$root" | jq -e --arg revision "$revision" \
-    '.head_repository.full_name == "unxsaid/CherryGram" and
+    '.head_repository.full_name == "inlinetechbot/CherryGram" and
      .path == ".github/workflows/telegram-upgrade.yml" and .event == "workflow_dispatch" and
      .head_sha == $revision and .conclusion == "success"' >/dev/null
 gh api "$root/jobs" | jq -e \
