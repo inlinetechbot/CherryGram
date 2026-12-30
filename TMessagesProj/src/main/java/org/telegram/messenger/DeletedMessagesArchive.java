@@ -510,7 +510,7 @@ public final class DeletedMessagesArchive {
     }
 
     private long getTopicId(TLRPC.Message message, long dialogId) {
-        TLRPC.Chat chat = dialogId < 0 ? MessagesController.getInstance(account).getChat(-dialogId) : null;
+        TLGen_Chat chat = dialogId < 0 ? MessagesController.getInstance(account).getChat(-dialogId) : null;
         return MessageObject.getTopicId(account, message, chat != null && chat.forum ? 1 : 0);
     }
 

@@ -6798,7 +6798,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (dialogId != 0 || userId != 0) {
             return getDialogId();
         }
-        TLRPC.Chat chat = getMessagesController().getChat(chatId);
+        TLGen_Chat chat = getMessagesController().getChat(chatId);
         return chat != null && ChatObject.isChannel(chat) ? -1000000000000L - chat.id : -chatId;
     }
 
@@ -14115,11 +14115,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         long id = 0;
                         String dc = null;
                         if (userId != 0) {
-                            TLRPC.User user = getMessagesController().getUser(userId);
+                            TLGen_User user = getMessagesController().getUser(userId);
                             id = userId;
                             dc = ModConfig.getDC(currentAccount, user, null);
                         } else if (chatId != 0) {
-                            TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                            TLGen_Chat chat = getMessagesController().getChat(chatId);
                             if (chat != null) {
                                 id = ChatObject.isChannel(chat) ? -1000000000000L - chat.id : -chat.id;
                             }

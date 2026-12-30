@@ -264,7 +264,7 @@ public final class GhostModeController {
     private TLObject createSuppressedResponse(TLObject object) {
         if (object instanceof TLMethod_messages_readHistory
                 || object instanceof TLMethod_messages_readMessageContents) {
-            TLGen_messages_AffectedMessages_affectedMessages response = new TLGen_messages_AffectedMessages_affectedMessages();
+            TLGen_messages_AffectedMessages response = new TLGen_messages_AffectedMessages();
             response.pts = -1;
             response.pts_count = 0;
             return response;

@@ -49,6 +49,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.StatsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.tlgen.*;
 import org.telegram.utils.proxy.WebProxyConnectionTester;
 import org.telegram.utils.proxy.WebProxyTransport;
 import org.telegram.utils.proxy.ProxySettings;
@@ -392,7 +393,7 @@ public class ConnectionsManager extends BaseController {
         }
         ghostModeController.applyOnlineStatusPolicy(object);
         final boolean onlineProducingActivity = ghostModeController.isOnlineProducingActivity(object);
-        final TLRPC.InputPeer replyReadPeer = ghostModeController.getReplyPeer(object);
+        final TLGen_InputPeer replyReadPeer = ghostModeController.getReplyPeer(object);
         try {
             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
             object.serializeToStream(buffer);
