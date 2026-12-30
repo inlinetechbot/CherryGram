@@ -27,6 +27,9 @@ repositories {
     google()
 }
 
+// TL scheme code generation: ./gradlew tlgenAnalyze classifies the hand-written classes (see TMessagesProj/src/main/tlgen/README.md)
+apply plugin: 'org.telegram.tlgen'
+
 // Optional output root for machines with limited space on the checkout drive.
 def cherrygramOutput = System.getenv('CHERRYGRAM_BUILD_OUTPUT_ROOT')
 if (cherrygramOutput) {

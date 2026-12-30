@@ -1,18 +1,25 @@
 package org.telegram.ui;
 
+import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
-import android.text.InputType;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
@@ -20,7 +27,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.utils.ModConfig;
 import org.telegram.tgnet.ConnectionsManager;
-import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
@@ -30,6 +37,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.Switch;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
@@ -37,7 +45,7 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 import java.util.ArrayList;
 import java.util.Locale;
 
-/** Manage ON/OFF state, search, filters, and labels for up to 100 logged-in accounts without logging out. */
+/** Manage ON/OFF state, per-account notification mute toggle, search, filters, and labels for up to 100 accounts. */
 public class CherryGramAccountsActivity extends BaseFragment {
 
     private static final int MENU_SEARCH = 1;
@@ -52,6 +60,7 @@ public class CherryGramAccountsActivity extends BaseFragment {
     private UniversalRecyclerView listView;
     private String searchQuery = "";
     private int filterMode = FILTER_ALL;
+    private final AccountToggleCell[] cachedCells = new AccountToggleCell[UserConfig.MAX_ACCOUNT_COUNT];
 
     @Override
     public View createView(Context context) {
@@ -114,21 +123,22 @@ public class CherryGramAccountsActivity extends BaseFragment {
         }
 
         items.add(UItem.asHeader(getString(R.string.CherryGramAccountsHeader)));
-        int found = 0;
         boolean hidePhone = ModConfig.isHidePhoneNumber();
+        Context context = getContext();
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             UserConfig uc = UserConfig.getInstance(a);
             if (!uc.isClientActivated()) {
                 continue;
             }
             boolean isEnabled = ModConfig.isAccountEnabled(a);
+            boolean isMuted = ModConfig.isAccountMuted(a);
             if (filterMode == FILTER_ON && !isEnabled) {
                 continue;
             }
             if (filterMode == FILTER_OFF && isEnabled) {
                 continue;
             }
-            TLRPC.User user = uc.getCurrentUser();
+            TLGen_User user = uc.getCurrentUser();
             String rawName = user != null ? UserObject.getUserName(user) : "";
             if (TextUtils.isEmpty(rawName)) {
                 rawName = "Account #" + (a + 1);
@@ -145,7 +155,6 @@ public class CherryGramAccountsActivity extends BaseFragment {
                 }
             }
 
-            found++;
             String title = rawName;
             if (a == currentAccount) {
                 title = title + " (" + getString(R.string.CherryGramAccountActiveTag) + ")";
@@ -160,10 +169,21 @@ public class CherryGramAccountsActivity extends BaseFragment {
             } else if (!hidePhone && user != null && !TextUtils.isEmpty(user.phone)) {
                 sub.append(" · +").append(user.phone);
             }
-            items.add(UItem.asButtonCheck(a + 1, title, sub.toString())
-                    .setChecked(isEnabled));
+            if (context != null) {
+                AccountToggleCell cell = cachedCells[a];
+                if (cell == null || cell.getContext() != context) {
+                    cell = new AccountToggleCell(context);
+                    cachedCells[a] = cell;
+                }
+                final int slotIndex = a;
+                cell.bind(title, sub.toString(), isEnabled, isMuted,
+                        v -> toggleAccountEnabled(slotIndex),
+                        v -> toggleAccountMuted(slotIndex),
+                        v -> openLabelEditor(slotIndex));
+                items.add(UItem.asCustom(a + 1, cell));
+            }
         }
-        items.add(UItem.asShadow(getString(R.string.CherryGramAccountManagerInfo) + " (Long-press account to add label)"));
+        items.add(UItem.asShadow(getString(R.string.CherryGramAccountManagerInfo) + " (Tap bell icon to mute notifications; long-press account to add label)"));
     }
 
     private String getFilterLabel() {
@@ -189,9 +209,30 @@ public class CherryGramAccountsActivity extends BaseFragment {
         }
         if (item.id == ID_PAUSE_OTHERS) {
             setAllAccountsEnabled(false);
+        }
+    }
+
+    private void toggleAccountMuted(int slot) {
+        if (!UserConfig.isValidAccount(slot) || !UserConfig.getInstance(slot).isClientActivated()) {
             return;
         }
-        int slot = item.id - 1;
+        boolean nextMuted = !ModConfig.isAccountMuted(slot);
+        ModConfig.setAccountMuted(slot, nextMuted);
+        if (nextMuted) {
+            NotificationsController.getInstance(slot).cancelAllNotificationsForDisabledAccount();
+        }
+        if (getContext() != null) {
+            Toast.makeText(getContext(), getString(nextMuted ? R.string.CherryGramAccountMutedToast : R.string.CherryGramAccountUnmutedToast), Toast.LENGTH_SHORT).show();
+        }
+        if (cachedCells[slot] != null) {
+            cachedCells[slot].setMutedState(nextMuted);
+        }
+        if (listView != null) {
+            listView.adapter.update(false);
+        }
+    }
+
+    private void toggleAccountEnabled(int slot) {
         if (!UserConfig.isValidAccount(slot) || !UserConfig.getInstance(slot).isClientActivated()) {
             return;
         }
@@ -217,7 +258,9 @@ public class CherryGramAccountsActivity extends BaseFragment {
             ConnectionsManager.getInstance(slot).setAppPaused(false, false);
         }
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged);
-        listView.adapter.update(true);
+        if (listView != null) {
+            listView.adapter.update(true);
+        }
     }
 
     private void setAllAccountsEnabled(boolean enableAll) {
@@ -239,7 +282,10 @@ public class CherryGramAccountsActivity extends BaseFragment {
     }
 
     private boolean onLongClick(UItem item, View view, int position, float x, float y) {
-        int slot = item.id - 1;
+        return openLabelEditor(item.id - 1);
+    }
+
+    private boolean openLabelEditor(int slot) {
         if (slot < 0 || !UserConfig.isValidAccount(slot) || !UserConfig.getInstance(slot).isClientActivated()) {
             return false;
         }
@@ -256,7 +302,7 @@ public class CherryGramAccountsActivity extends BaseFragment {
         editText.setSelection(editText.length());
 
         FrameLayout container = new FrameLayout(getContext());
-        container.setPadding(AndroidUtilities.dp(20), AndroidUtilities.dp(8), AndroidUtilities.dp(20), 0);
+        container.setPadding(dp(20), dp(8), dp(20), 0);
         container.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         new AlertDialog.Builder(getContext(), resourceProvider)
@@ -300,5 +346,92 @@ public class CherryGramAccountsActivity extends BaseFragment {
         descriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_LISTGLOWCOLOR, null, null, null, null, Theme.key_actionBarDefault));
         descriptions.add(new ThemeDescription(listView, ThemeDescription.FLAG_SELECTOR, null, null, null, null, Theme.key_listSelector));
         return descriptions;
+    }
+
+    private final class AccountToggleCell extends FrameLayout {
+        private final TextView titleView;
+        private final TextView subtitleView;
+        private final ImageView muteButton;
+        private final View dividerView;
+        private final Switch switchView;
+        private final Paint bottomDividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        AccountToggleCell(Context context) {
+            super(context);
+            setWillNotDraw(false);
+            setBackground(Theme.getSelectorDrawable(true));
+
+            LinearLayout textLayout = new LinearLayout(context);
+            textLayout.setOrientation(LinearLayout.VERTICAL);
+            addView(textLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.LEFT, 20, 10, 128, 10));
+
+            titleView = new TextView(context);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            titleView.setLines(1);
+            titleView.setMaxLines(1);
+            titleView.setSingleLine(true);
+            titleView.setEllipsize(TextUtils.TruncateAt.END);
+            titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
+            textLayout.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+            subtitleView = new TextView(context);
+            subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+            subtitleView.setLines(1);
+            subtitleView.setMaxLines(1);
+            subtitleView.setSingleLine(true);
+            subtitleView.setEllipsize(TextUtils.TruncateAt.END);
+            subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourceProvider));
+            textLayout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
+
+            muteButton = new ImageView(context);
+            muteButton.setScaleType(ImageView.ScaleType.CENTER);
+            muteButton.setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourceProvider), 1));
+            addView(muteButton, LayoutHelper.createFrame(44, 44, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, 74, 0));
+
+            dividerView = new View(context);
+            dividerView.setBackgroundColor(Theme.getColor(Theme.key_divider, resourceProvider));
+            addView(dividerView, LayoutHelper.createFrame(1, 24, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, 68, 0));
+
+            switchView = new Switch(context, resourceProvider);
+            switchView.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
+            addView(switchView, LayoutHelper.createFrame(37, 20, Gravity.CENTER_VERTICAL | Gravity.RIGHT, 0, 0, 20, 0));
+        }
+
+        void bind(String title, String subtitle, boolean enabled, boolean muted,
+                  View.OnClickListener onToggleClick,
+                  View.OnClickListener onMuteClick,
+                  View.OnLongClickListener onLongClickListener) {
+            titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
+            subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourceProvider));
+            dividerView.setBackgroundColor(Theme.getColor(Theme.key_divider, resourceProvider));
+            titleView.setText(title);
+            subtitleView.setText(subtitle);
+            switchView.setChecked(enabled, false);
+            setMutedState(muted);
+            setOnClickListener(onToggleClick);
+            muteButton.setOnClickListener(onMuteClick);
+            setOnLongClickListener(onLongClickListener);
+        }
+
+        void setMutedState(boolean muted) {
+            muteButton.setImageResource(muted ? R.drawable.notifications_off : R.drawable.notifications_on);
+            int color = muted
+                    ? Theme.getColor(Theme.key_text_RedRegular, resourceProvider)
+                    : Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon, resourceProvider);
+            muteButton.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY));
+            muteButton.setContentDescription(getString(muted ? R.string.CherryGramUnmuteNotifications : R.string.CherryGramMuteNotifications));
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(64), MeasureSpec.EXACTLY));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            bottomDividerPaint.setColor(Theme.getColor(Theme.key_divider, resourceProvider));
+            canvas.drawLine(dp(20), getMeasuredHeight() - 1, getMeasuredWidth(), getMeasuredHeight() - 1, bottomDividerPaint);
+        }
     }
 }

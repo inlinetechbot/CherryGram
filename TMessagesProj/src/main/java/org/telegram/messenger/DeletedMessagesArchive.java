@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -422,7 +423,7 @@ public final class DeletedMessagesArchive {
             AndroidUtilities.runOnUIThread(() -> {
                 for (int i = 0; i < removed.size(); i++) {
                     long dialogId = removed.keyAt(i);
-                    TLRPC.Chat chat = dialogId < 0 ? MessagesController.getInstance(account).getChat(-dialogId) : null;
+                    TLGen_Chat chat = dialogId < 0 ? MessagesController.getInstance(account).getChat(-dialogId) : null;
                     long channelId = ChatObject.isChannel(chat) ? -dialogId : 0;
                     NotificationCenter.getInstance(account).postNotificationName(
                             NotificationCenter.messagesDeleted, removed.valueAt(i), channelId, false);
@@ -465,14 +466,14 @@ public final class DeletedMessagesArchive {
         boolean userLoaded = false;
         String peerType;
         if (dialogId < 0) {
-            TLRPC.Chat chat = controller.getChat(-dialogId);
+            TLGen_Chat chat = controller.getChat(-dialogId);
             chatLoaded = chat != null;
             chatNoForwards = chat != null && controller.isChatNoForwards(chat);
             peerType = chat == null ? "unknown_chat" : ChatObject.isChannel(chat)
                     ? (chat.megagroup ? "supergroup" : "channel") : "basic_group";
         } else {
             userLoaded = controller.getUser(dialogId) != null;
-            TLRPC.UserFull userFull = controller.getUserFull(dialogId);
+            TLGen_UserFull userFull = controller.getUserFull(dialogId);
             userFullLoaded = userFull != null;
             userPeerNoForwards = userFull != null && userFull.noforwards_peer_enabled;
             userMyNoForwards = userFull != null && userFull.noforwards_my_enabled;

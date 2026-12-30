@@ -7,11 +7,10 @@ import org.telegram.messenger.utils.ModConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.RequestDelegateTimestamp;
+import org.telegram.tgnet.TLEnumObject;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.tgnet.tl.TL_account;
-import org.telegram.tgnet.tl.TL_ephemeral;
-import org.telegram.tgnet.tl.TL_stories;
+import org.telegram.tlgen.*;
 
 import java.util.IdentityHashMap;
 
@@ -162,30 +161,30 @@ public final class GhostModeController {
     }
 
     public void applyOnlineStatusPolicy(TLObject object) {
-        if (shouldHideOnlineStatus() && object instanceof TL_account.updateStatus) {
-            ((TL_account.updateStatus) object).offline = true;
+        if (shouldHideOnlineStatus() && object instanceof TLMethod_account_updateStatus) {
+            ((TLMethod_account_updateStatus) object).offline = true;
         }
     }
 
     public boolean shouldSuppressTyping(TLObject object) {
-        return shouldHideTyping() && (object instanceof TLRPC.TL_messages_setTyping
-                || object instanceof TLRPC.TL_messages_setEncryptedTyping);
+        return shouldHideTyping() && (object instanceof TLMethod_messages_setTyping
+                || object instanceof TLMethod_messages_setEncryptedTyping);
     }
 
     public boolean shouldSuppressReadReceipt(TLObject object) {
         if (replyReadRequests.remove(object) != null) {
             return false;
         }
-        return shouldHideReadReceipts() && (object instanceof TLRPC.TL_messages_readHistory
-                || object instanceof TLRPC.TL_messages_readEncryptedHistory
-                || object instanceof TLRPC.TL_messages_readDiscussion
-                || object instanceof TLRPC.TL_messages_readMessageContents
-                || object instanceof TLRPC.TL_messages_readSavedHistory
-                || object instanceof TLRPC.TL_channels_readHistory
-                || object instanceof TLRPC.TL_channels_readMessageContents);
+        return shouldHideReadReceipts() && (object instanceof TLMethod_messages_readHistory
+                || object instanceof TLMethod_messages_readEncryptedHistory
+                || object instanceof TLMethod_messages_readDiscussion
+                || object instanceof TLMethod_messages_readMessageContents
+                || object instanceof TLMethod_messages_readSavedHistory
+                || object instanceof TLMethod_channels_readHistory
+                || object instanceof TLMethod_channels_readMessageContents);
     }
 
-    public TLRPC.InputPeer getReplyPeer(TLObject object) {
+    public TLGen_InputPeer getReplyPeer(TLObject object) {
         if (!shouldHideReadReceipts() || !seenOnReply) {
             return null;
         }
@@ -195,13 +194,13 @@ public final class GhostModeController {
         if (object instanceof TLRPC.TL_messages_sendMedia) {
             return ((TLRPC.TL_messages_sendMedia) object).peer;
         }
-        if (object instanceof TLRPC.TL_messages_sendMultiMedia) {
-            return ((TLRPC.TL_messages_sendMultiMedia) object).peer;
+        if (object instanceof TLMethod_messages_sendMultiMedia) {
+            return ((TLMethod_messages_sendMultiMedia) object).peer;
         }
         return null;
     }
 
-    public void onReplyMessageCompleted(TLRPC.InputPeer peer, TLRPC.TL_error error) {
+    public void onReplyMessageCompleted(TLGen_InputPeer peer, TLRPC.TL_error error) {
         if (!shouldHideReadReceipts() || !seenOnReply || error != null || peer == null) {
             return;
         }
@@ -213,18 +212,18 @@ public final class GhostModeController {
                 Utilities.stageQueue.postRunnable(() -> releaseReadReceiptAfterReply(peer, maxId)));
     }
 
-    private void releaseReadReceiptAfterReply(TLRPC.InputPeer peer, int maxId) {
+    private void releaseReadReceiptAfterReply(TLGen_InputPeer peer, int maxId) {
         if (!shouldHideReadReceipts() || !seenOnReply || maxId <= 0) {
             return;
         }
-        TLRPC.TL_messages_readHistory request = new TLRPC.TL_messages_readHistory();
+        TLMethod_messages_readHistory request = new TLMethod_messages_readHistory();
         request.peer = peer;
         request.max_id = maxId;
         replyReadRequests.put(request, Boolean.TRUE);
         ConnectionsManager.getInstance(currentAccount).sendRequest(request, (response, error) -> { });
     }
 
-    private long getDialogId(TLRPC.InputPeer peer) {
+    private long getDialogId(TLGen_InputPeer peer) {
         if (peer.user_id != 0) {
             return peer.user_id;
         }
@@ -238,8 +237,8 @@ public final class GhostModeController {
     }
 
     public boolean shouldSuppressStoryView(TLObject object) {
-        return shouldHideStoryViews() && (object instanceof TL_stories.TL_stories_readStories
-                || object instanceof TL_stories.TL_stories_incrementStoryViews);
+        return shouldHideStoryViews() && (object instanceof TLMethod_stories_readStories
+                || object instanceof TLMethod_stories_incrementStoryViews);
     }
 
     public void completeSuppressedRequest(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp) {
@@ -263,40 +262,38 @@ public final class GhostModeController {
     }
 
     private TLObject createSuppressedResponse(TLObject object) {
-        if (object instanceof TLRPC.TL_messages_readHistory
-                || object instanceof TLRPC.TL_messages_readMessageContents) {
-            TLRPC.TL_messages_affectedMessages response = new TLRPC.TL_messages_affectedMessages();
+        if (object instanceof TLMethod_messages_readHistory
+                || object instanceof TLMethod_messages_readMessageContents) {
+            TLGen_messages_AffectedMessages_affectedMessages response = new TLGen_messages_AffectedMessages_affectedMessages();
             response.pts = -1;
             response.pts_count = 0;
             return response;
         }
-        if (object instanceof TL_stories.TL_stories_readStories) {
+        if (object instanceof TLMethod_stories_readStories) {
             return null;
         }
-        return new TLRPC.TL_boolTrue();
+        return new TLEnumObject<>(TLGen_Bool.boolTrue);
     }
 
     public boolean isOnlineProducingActivity(TLObject object) {
         return object instanceof TLRPC.TL_messages_sendMessage
                 || object instanceof TLRPC.TL_messages_sendMedia
-                || object instanceof TLRPC.TL_messages_sendMultiMedia
-                || object instanceof TLRPC.TL_messages_forwardMessages
-                || object instanceof TLRPC.TL_messages_forwardMessage
-                || object instanceof TLRPC.TL_messages_sendInlineBotResult
-                || object instanceof TLRPC.TL_messages_sendScheduledMessages
-                || object instanceof TLRPC.TL_messages_sendQuickReplyMessages
-                || object instanceof TLRPC.TL_messages_sendReaction
-                || object instanceof TLRPC.TL_messages_sendPaidReaction
-                || object instanceof TLRPC.TL_messages_sendVote
-                || object instanceof TLRPC.TL_messages_sendWebViewData
-                || object instanceof TLRPC.TL_messages_sendWebViewResultMessage
-                || object instanceof TLRPC.TL_messages_sendBotRequestedPeer
-                || object instanceof TLRPC.TL_messages_sendEncrypted
-                || object instanceof TLRPC.TL_messages_sendEncryptedFile
+                || object instanceof TLMethod_messages_sendMultiMedia
+                || object instanceof TLMethod_messages_forwardMessages
+                || object instanceof TLMethod_messages_sendInlineBotResult
+                || object instanceof TLMethod_messages_sendScheduledMessages
+                || object instanceof TLMethod_messages_sendQuickReplyMessages
+                || object instanceof TLMethod_messages_sendReaction
+                || object instanceof TLMethod_messages_sendPaidReaction
+                || object instanceof TLMethod_messages_sendVote
+                || object instanceof TLMethod_messages_sendWebViewData
+                || object instanceof TLMethod_messages_sendBotRequestedPeer
+                || object instanceof TLMethod_messages_sendEncrypted
+                || object instanceof TLMethod_messages_sendEncryptedFile
                 || object instanceof TLRPC.TL_messages_sendEncryptedMultiMedia
-                || object instanceof TLRPC.TL_messages_sendEncryptedService
-                || object instanceof TL_ephemeral.TL_sendMessage
-                || object instanceof TLRPC.TL_messages_startBot;
+                || object instanceof TLMethod_messages_sendEncryptedService
+                || object instanceof TLMethod_ephemeral_sendMessage
+                || object instanceof TLMethod_messages_startBot;
     }
 
     public void onOnlineProducingActivityCompleted(TLRPC.TL_error error) {
@@ -360,7 +357,7 @@ public final class GhostModeController {
         offlineRequestInFlight = true;
         final long expectedGeneration = generation;
         final long expectedUserId = sessionUserId;
-        TL_account.updateStatus request = new TL_account.updateStatus();
+        TLMethod_account_updateStatus request = new TLMethod_account_updateStatus();
         request.offline = true;
         offlineRequestToken = ConnectionsManager.getInstance(currentAccount).sendRequest(request, (response, error) -> {
             if (generation != expectedGeneration || sessionUserId != expectedUserId) {
@@ -386,7 +383,7 @@ public final class GhostModeController {
                 && ConnectionsManager.getInstance(currentAccount).getPauseTime() == 0
                 && ApplicationLoader.isScreenOn
                 && !ApplicationLoader.mainInterfacePausedStageQueue) {
-            TL_account.updateStatus request = new TL_account.updateStatus();
+            TLMethod_account_updateStatus request = new TLMethod_account_updateStatus();
             request.offline = false;
             ConnectionsManager.getInstance(currentAccount).sendRequest(request, (response, error) -> { });
         }

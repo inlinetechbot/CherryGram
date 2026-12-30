@@ -8,6 +8,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.Locale;
 
@@ -293,19 +294,19 @@ public class ModConfig {
         return z;
     }
 
-    public static String getDC(TLRPC.User user) {
+    public static String getDC(TLGen_User user) {
         return getDC(UserConfig.selectedAccount, user, null);
     }
 
-    public static String getDC(TLRPC.Chat chat) {
+    public static String getDC(TLGen_Chat chat) {
         return getDC(UserConfig.selectedAccount, null, chat);
     }
 
-    public static String getDC(TLRPC.User user, TLRPC.Chat chat) {
+    public static String getDC(TLGen_User user, TLGen_Chat chat) {
         return getDC(UserConfig.selectedAccount, user, chat);
     }
 
-    public static String getDC(int account, TLRPC.User user, TLRPC.Chat chat) {
+    public static String getDC(int account, TLGen_User user, TLGen_Chat chat) {
         int currentDatacenterId = getConnectionsManager(account).getCurrentDatacenterId();
         if (user != null) {
             if (!UserObject.isUserSelf(user) || currentDatacenterId == -1) {
@@ -385,6 +386,21 @@ public class ModConfig {
             return;
         }
         editor.putBoolean("account_enabled_" + account, enabled);
+        editor.apply();
+    }
+
+    public static boolean isAccountMuted(int account) {
+        if (!UserConfig.isValidAccount(account) || preferences == null) {
+            return false;
+        }
+        return preferences.getBoolean("account_muted_" + account, false);
+    }
+
+    public static void setAccountMuted(int account, boolean muted) {
+        if (!UserConfig.isValidAccount(account) || editor == null) {
+            return;
+        }
+        editor.putBoolean("account_muted_" + account, muted);
         editor.apply();
     }
 

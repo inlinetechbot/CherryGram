@@ -65,8 +65,7 @@ public class CherryGramFeaturesActivity extends BaseFragment implements Notifica
     private static final int ID_BOT_COFFEE_MUSIC = 12;
     private static final int ID_CHANNEL_UPDATES = 13;
     private static final int ID_CHANNEL_SUPPORT = 14;
-    private static final int ID_OWNER_1 = 15;
-    private static final int ID_OWNER_2 = 16;
+    private static final int ID_CONTACT_SUPPORT = 15;
     private static final int ID_WEBSITE = 17;
     private static final int ID_PRIVACY_POLICY = 18;
     private static final int ID_EMAIL = 19;
@@ -170,7 +169,7 @@ public class CherryGramFeaturesActivity extends BaseFragment implements Notifica
         container.addView(logo, LayoutHelper.createLinear(88, 88, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 10));
 
         aboutTitleView = new TextView(context);
-        aboutTitleView.setText(getString(R.string.AppName));
+        aboutTitleView.setText(getString(R.string.CherryGramBrandName));
         aboutTitleView.setTextSize(20);
         aboutTitleView.setTypeface(Typeface.DEFAULT_BOLD);
         aboutTitleView.setGravity(Gravity.CENTER);
@@ -317,10 +316,9 @@ public class CherryGramFeaturesActivity extends BaseFragment implements Notifica
         items.add(SettingsActivity.SettingCell.Factory.of(ID_CHANNEL_SUPPORT, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_group, getString(R.string.CherryGramSupportChannel), "@Alfabots_support"));
         items.add(UItem.asShadow(null));
 
-        // Support (Owners)
+        // Support (Contact support)
         items.add(UItem.asHeader(getString(R.string.CherryGramSupports)));
-        items.add(SettingsActivity.SettingCell.Factory.of(ID_OWNER_1, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_account, getString(R.string.CherryGramCreatedBy), getString(R.string.CherryGramCreatorValue)));
-        items.add(SettingsActivity.SettingCell.Factory.of(ID_OWNER_2, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_account, getString(R.string.CherryGramCoOwner), getString(R.string.CherryGramCoOwnerValue)));
+        items.add(SettingsActivity.SettingCell.Factory.of(ID_CONTACT_SUPPORT, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_account, getString(R.string.CherryGramContactSupport), getString(R.string.CherryGramContactSupportSub)));
         items.add(UItem.asShadow(null));
 
         // Company: Cherry Bot (Website, Privacy Policy, Email)
@@ -445,10 +443,8 @@ public class CherryGramFeaturesActivity extends BaseFragment implements Notifica
             MessagesController.getInstance(currentAccount).openByUserName("Alfabots_update", this, 1);
         } else if (item.id == ID_CHANNEL_SUPPORT) {
             MessagesController.getInstance(currentAccount).openByUserName("Alfabots_support", this, 1);
-        } else if (item.id == ID_OWNER_1) {
-            MessagesController.getInstance(currentAccount).openByUserName("unxsaid", this, 0);
-        } else if (item.id == ID_OWNER_2) {
-            MessagesController.getInstance(currentAccount).openByUserName("ll_cherruu", this, 0);
+        } else if (item.id == ID_CONTACT_SUPPORT) {
+            showSupportAdminSelector();
         } else if (item.id == ID_WEBSITE) {
             Browser.openUrl(getContext(), WEBSITE_URL);
         } else if (item.id == ID_PRIVACY_POLICY) {
@@ -456,6 +452,20 @@ public class CherryGramFeaturesActivity extends BaseFragment implements Notifica
         } else if (item.id == ID_EMAIL) {
             openSupportEmail();
         }
+    }
+
+    private void showSupportAdminSelector() {
+        CharSequence[] admins = new CharSequence[] {
+                getString(R.string.CherryGramCreatorValue),
+                getString(R.string.CherryGramCoOwnerValue)
+        };
+        new AlertDialog.Builder(getContext(), resourceProvider)
+                .setTitle(getString(R.string.CherryGramChooseAdmin))
+                .setItems(admins, (dialog, which) -> {
+                    String username = which == 0 ? "unxsaid" : "ll_cherruu";
+                    MessagesController.getInstance(currentAccount).openByUserName(username, this, 0);
+                })
+                .show();
     }
 
     private void checkForUpdatesManually() {
